@@ -75,31 +75,29 @@ def export(rows):
  return '\n'.join(lines)+'\n'
 
 ASTRA = "gpt-6.3-astra"
-EFFORTS = ("low", "medium", "high", "xhigh", "max")
+# Explicit preferences only. Catalogue order does not indicate capability.
+MINIS = ("gpt-5.4-mini", "gpt-5-mini", "gpt-4.1-mini")
 
 
 def preference(models, mode, saved, profile="balanced"):
-    available = [slug for _, slug in models]
+    available = {slug for _, slug in models}
+    order = MINIS + (ASTRA,) if profile == "economy" else (ASTRA,) + MINIS
     selected = saved.get("model")
-    if selected in available:
-        effort = saved.get("effort")
-        return selected, effort if selected == ASTRA and effort in EFFORTS else None
-    if profile == "economy":
-        small = next((s for s in available if "mini" in s.split("-")), None)
-        return small or available[0], None
-    if profile == "quality" and ASTRA in available:
-        return ASTRA, "medium"
-    if mode == "generate" and ASTRA in available:
-        return ASTRA, "low"
-    return available[0], None
+    if selected not in order or selected not in available:
+        selected = next((slug for slug in order if slug in available), None)
+    return selected, "low" if selected == ASTRA else None
 
 
 def payload(mode, model, context, effort=None, profile="balanced"):
     data = dict(model=model, store=False, stream=True,
                 instructions=teaching.guidance(mode, context.get("goal", "auto"), profile),
                 input=[dict(role="user", content=json.dumps(context, ensure_ascii=False))])
+    if model == ASTRA:
+        if effort not in (None, "low"):
+            raise ValueError("Astra is limited to low reasoning")
+        effort = "low"
     if effort:
-        if model != ASTRA or effort not in EFFORTS:
+        if model != ASTRA:
             raise ValueError("Unsupported reasoning setting")
         data["reasoning"] = {"effort": effort}
     return json.dumps(data, ensure_ascii=False, indent=2)

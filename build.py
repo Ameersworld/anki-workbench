@@ -7,7 +7,7 @@ root = Path(__file__).resolve().parent
 public = ("__init__.py", "plan.py", "core.py", "teaching.py", "config.json", "manifest.json")
 public += tuple("skills/" + path for path in runpy.run_path(str(root / "addon/teaching.py"))["FILES"])
 if __name__ == "__main__":
-    target = root / "Anki-Workbench-0.4.ankiaddon"
+    target = root / "Anki-Workbench-0.4.1.ankiaddon"
     with ZipFile(target, "w", ZIP_DEFLATED) as out:
         for name in public:
             out.write(root / "addon" / name, name)

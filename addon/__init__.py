@@ -114,25 +114,17 @@ def run(mode,manual=False):
   add(QPushButton('Manage usage')).clicked.connect(usage)
  modelbox=add(QComboBox())
  if active:
-  for name,slug in active.models:modelbox.addItem(name,slug)
+  modelbox.addItem("Choose a model manually…",None)
+  for name,slug in active.models:
+   modelbox.addItem(name+" • low reasoning" if slug==core.ASTRA else name,slug)
  else:modelbox.hide()
- effortbox=add(QComboBox())
- effortbox.addItem("Reasoning • model default",None)
- for level in core.EFFORTS:effortbox.addItem("Reasoning • "+level,level)
- def refresh_effort(*args):
-  effortbox.setCurrentIndex(0)
-  effortbox.setEnabled(modelbox.currentData()==core.ASTRA)
- modelbox.currentIndexChanged.connect(refresh_effort)
- if manual:effortbox.hide()
  def load_profile(*args):
   profile=profilebox.currentData()
   if not revision:count.setCurrentIndex(teaching.PROFILES[profile][1]-1)
   if manual:return
   saved=config.get('choices',{}).get(registration+'/'+mode+('/'+profile if profile!='balanced' else ''),{})
-  selected,initial=core.preference(active.models,mode,saved,profile)
-  modelbox.setCurrentIndex(modelbox.findData(selected))
-  refresh_effort()
-  if initial:effortbox.setCurrentIndex(effortbox.findData(initial))
+  selected,_=core.preference(active.models,mode,saved,profile)
+  modelbox.setCurrentIndex(modelbox.findData(selected) if selected else 0)
  load_profile()
  profilebox.currentIndexChanged.connect(load_profile)
  send=add(QPushButton('Copy prompt and paste reply…' if manual else 'Preview exact request…'))
@@ -149,7 +141,6 @@ def run(mode,manual=False):
   else:preview.setPlainText('\n\n'.join(k.upper()+'\n'+r[k] for k in core.keys if r[k]))
  results.currentIndexChanged.connect(display)
  profilebox.currentIndexChanged.connect(invalidate)
- effortbox.currentIndexChanged.connect(invalidate)
  prompt.textChanged.connect(invalidate);modelbox.currentIndexChanged.connect(invalidate)
  (choose if revision else count).currentIndexChanged.connect(invalidate)
  if not revision:
@@ -172,7 +163,9 @@ def run(mode,manual=False):
   else:
    amount=int(count.currentText())
    context.update(count=amount,goal=goal.currentData(),source=extras[0].toPlainText(),example=extras[1].toPlainText())
-  model=modelbox.currentData();effort=effortbox.currentData()
+  model=modelbox.currentData()
+  if not manual and not model:return showInfo('No preferred model available. Choose a model explicitly or use manual transfer.')
+  effort='low' if model==core.ASTRA else None
   body=core.payload(mode,model,context,effort,profile)
   def receive(get_result):
    try:
@@ -202,12 +195,10 @@ def run(mode,manual=False):
   go=QPushButton('Send once using ChatGPT plan');go.clicked.connect(confirm.accept);layout.addWidget(go)
   if not confirm.exec():return
   controls=[profilebox,send,prompt,modelbox,choose if revision else count]+extras
-  effortbox.setEnabled(False)
   for w in controls:w.setEnabled(False)
   preview.setPlainText('Waiting for response…')
   def done(future):
    if not d.isVisible():return
-   effortbox.setEnabled(model==core.ASTRA)
    for w in controls:w.setEnabled(True)
    receive(future.result)
   mw.taskman.run_in_background(lambda:active.send(body),done)

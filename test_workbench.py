@@ -113,14 +113,15 @@ print("Skill routing, source separation, export and quality checks passed")
 
 models = [('Other','other'), ('Astra',core.ASTRA)]
 assert core.preference(models,'generate',{}) == (core.ASTRA,'low')
-assert core.preference(models,'revise',{}) == ('other',None)
-assert core.preference(models[:1],'generate',{'model':core.ASTRA,'effort':'low'}) == ('other',None)
-assert core.preference(models,'generate',{'model':'other','effort':'high'}) == ('other',None)
+assert core.preference(models,'revise',{}) == (core.ASTRA,'low')
+assert core.preference(models[:1],'generate',{'model':core.ASTRA,'effort':'low'}) == (None,None)
+assert core.preference(models,'generate',{'model':'other','effort':'high'}) == (core.ASTRA,'low')
 assert json.loads(core.payload('generate',core.ASTRA,{},'low'))['reasoning']=={'effort':'low'}
 assert 'reasoning' not in json.loads(core.payload('revise','other',{}))
 minimal=dict(r,check='',followup='',answer='')
 assert core.export(core.validate('generate',{'cards':[minimal]},1)).count('<details>')==1
-for invalid in [lambda:core.payload('generate','other',{},'low'),
+for invalid in [lambda:core.payload('generate',core.ASTRA,{},'medium'),
+                lambda:core.payload('generate','other',{},'low'),
                 lambda:core.validate('generate',{'cards':[dict(minimal,followup='Why?')]},1),
                 lambda:core.validate('revise',{'candidates':[dict(approach='x',replacement='y',check='')]},3)]:
     try:invalid()
@@ -143,9 +144,9 @@ for profile, limit in [('economy', 1), ('balanced', 3), ('quality', 5)]:
     try:core.validate('revise',{'candidates':rows},limit)
     except ValueError:pass
     else:raise AssertionError('Candidate limit bypassed')
-assert core.preference(models+[('Mini','example-mini')],'generate',{},'economy')==('example-mini',None)
-assert core.preference(models,'revise',{},'quality')==(core.ASTRA,'medium')
-assert core.preference(models[:1],'generate',{},'quality')==('other',None)
+assert core.preference(models+[('Mini','gpt-5-mini')],'generate',{},'economy')==('gpt-5-mini',None)
+assert core.preference(models,'revise',{},'quality')==(core.ASTRA,'low')
+assert core.preference(models[:1],'generate',{},'quality')==(None,None)
 assert len(teaching.guidance('generate','auto','economy'))<len(teaching.guidance('generate','auto','balanced'))
 assert '£100' in teaching.guidance('generate','explain','economy')
 assert core.validate('generate',core.parse_paste(json.dumps({'cards':[minimal]})),1)==[minimal]
@@ -153,3 +154,10 @@ try:core.parse_paste('incomplete')
 except ValueError:pass
 else:raise AssertionError('Invalid reply accepted')
 print('Manual transfer, privacy boundaries and usage profiles passed')
+
+for profile in teaching.PROFILES:
+ for mode in ('generate','revise'):
+  assert core.preference(models,mode,{'model':core.ASTRA,'effort':'max'},profile)==(core.ASTRA,'low')
+  assert core.preference([('Unknown','future-mini'),('Mini','gpt-5-mini')],mode,{},profile)==('gpt-5-mini',None)
+  assert core.preference([],mode,{},profile)==(None,None)
+  assert json.loads(core.payload(mode,core.ASTRA,{}))['reasoning']=={'effort':'low'}

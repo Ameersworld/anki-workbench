@@ -1,10 +1,14 @@
 # Anki Workbench
 
-**Learn from a worked example the first time. Check the gist in seconds once you know it.**
+**Build Anki cards you can reason from. Fix the ones you keep getting wrong.**
 
-A new card can feel impossible when its answer skips the step you need to understand. A month later, reading a full page to check one idea slows down every review. Anki Workbench lets you keep both versions of the answer on the same card.
+You can remember a formula for months and still miss the moment to use it. What would you have to notice in a real problem to know that formula applies? That’s often the question worth putting on the front of the card.
 
-**0.4 preview** for Anki Desktop (Qt6). Draft cards on any subject or repair one passage in a note you already study. Try a disposable profile first. Live Anki and ChatGPT Go testing are still pending.
+Anki Workbench helps you turn what you’re studying into a small set of questions worth coming back to. Give it your material and tell it what you want to be able to do. It can draft a case that makes you choose an approach, show you how to work through it, and give you a short answer you can check at a glance.
+
+**Your reviews tell you where the card needs work.** Maybe the wording gives away the answer. Maybe the explanation jumps from the one step you understand to the one you don’t. While reviewing in Anki, highlight the passage, say what’s missing and compare replacements. Everything outside your selection stays exactly as you wrote it.
+
+**0.4.1 preview** for Anki Desktop (Qt6). Draft cards on any subject or repair one passage in a note you already study. Try a disposable profile first. Live Anki and ChatGPT Go testing are still pending.
 
 ## What a review looks like
 
@@ -15,7 +19,7 @@ A new card can feel impossible when its answer skips the step you need to unders
 <details>
 <summary>Worked walkthrough</summary>
 
-Suppose an item costs £100. A 20% increase takes it to £120. A subsequent 20% decrease removes £24, leaving £96. The percentage is identical, but the amount to which it applies has changed.
+The price went up by £20, so to get back to £100 you’d have to take £20 off. But when the shop offers 20% off, what price is on the tag? It’s £120. A fifth of that is £24. The discount wipes out the £20 increase and takes another £4 off.
 
 </details>
 
@@ -46,13 +50,15 @@ Profiles change the amount of work requested while keeping the same core teachin
 
 | Profile | Default drafts | Maximum edit candidates | Revision context | Preferred direct model |
 |---|---:|---:|---|---|
-| Economy | 1 | 1 | Selected text and its block | First visible mini model |
-| Balanced | 3 | 3 | Whole note | Astra low for drafts, first listed for edits |
-| Maximum quality | 3 | 5 | Whole note and an extra self-review instruction | Astra medium |
+| Economy | 1 | 1 | Selected text and its block | Listed mini first, then Astra low |
+| Balanced | 3 | 3 | Whole note | Astra low, then a listed mini |
+| Maximum quality | 3 | 5 | Whole note and an extra self-review instruction | Astra low, then a listed mini |
 
 Choose 1–4 drafts in any profile. Economy skips the four illustrative guides on Automatic and keeps any source or style example you provide. Select a specific goal to include its guide. Maximum quality asks for an additional check within the same response. Exact edits can return just one candidate. The profiles are preferences, with no guarantee of lower cost or better results.
 
-When the preferred model is missing, the picker uses the first visible model. You can override it before sending. Fixed reasoning levels are offered for the exact GPT-6.3 Astra ID. Low is an API setting whose equivalence to ChatGPT Light is unverified. Successful choices are remembered per registration, profile and task. Manual mode remembers its profile separately. No automatic retries or paid API fallback.
+All profiles cap Astra at low reasoning, including previously saved higher settings. This is the closest setting Workbench targets for Light. Exact equivalence to the ChatGPT interface is unverified. The mini fallback order is GPT-5.4 mini, GPT-5 mini, then GPT-4.1 mini, subject to account availability. These are preferences, not benchmark results.
+
+Workbench remembers a supported choice per registration, profile and task. Other models require an explicit selection each time. If no preferred model appears, Workbench waits for your choice. Manual mode remembers its profile separately. No automatic retries or paid API fallback.
 
 ## How the teaching skills work
 
