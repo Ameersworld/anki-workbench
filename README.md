@@ -2,14 +2,31 @@
 
 An experimental Anki Desktop add-on for drafting worked flashcards and revising a selected passage using an eligible ChatGPT plan.
 
-**0.2 preview** · Designed for Qt6 Anki Desktop. The live interface and real sign-in flow still need testing. Start in a disposable profile with ordinary Basic notes.
+**0.3 preview** · Designed for Qt6 Anki Desktop. The live interface and real sign-in flow still need testing. Start in a disposable profile with ordinary Basic notes.
 
 ## Two ways to use it
 
-* **Draft cards** generates one to four cards from a learning objective. Each card has a short answer, a folded explanation, a practical check and an interview follow-up. Preview the batch and save an Anki-compatible text file.
+* **Draft cards** generates one to four cards from a learning objective. Each card has a short answer, a folded explanation, and optional exercises or follow-ups. Preview the batch and save an Anki-compatible text file.
 * **Revise current note** lets you select a passage in the add-on editor and compare up to three rewrites. The add-on inserts the chosen plain text into the selected range after checking the original note for intervening edits.
 
-For example, select a vague explanation of Bash pipelines and ask “Show what happens when the test exits 1 and the log writer exits 0. Preserve the rest of the explanation.”
+## Model choices
+
+Drafting preselects GPT-6.3 Astra with low reasoning when its exact model ID is listed. Low is an API setting. Equivalence to the ChatGPT Light preset has not been verified. Otherwise the first visible model is selected with its default reasoning. Revision starts with the first visible model too. Choose a different available model before sending. Workbench remembers successful choices separately for drafts and edits per account registration. Fixed reasoning levels are offered only for Astra. If a request fails, try the model default. No automatic retries or paid API fallback.
+
+## How the teaching skills work
+
+Type a topic and leave the goal on Automatic, or select a practice goal. The source box holds material to learn from. The example box shows how you like cards written. Both are optional. The request preview includes everything sent to the model.
+
+| Goal | Example request |
+|---|---|
+| Recall or produce | Practise ordering a coffee in Spanish. Give me the situation in English. |
+| Explain or distinguish | Why does a 20% decrease fail to undo a 20% increase? |
+| Solve, build or perform | Scale a recipe from four to six portions. Show the units. |
+| Interpret or evaluate | Which details in my supplied poem suggest a change of mood? Allow alternative readings. |
+
+The add-on loads its own Markdown skills. Automatic includes the four short guides so the model can select an approach. A selected goal loads just its own guide alongside the authoring workflow. Revising a passage loads only the revision skill. Each action uses a single inference request. There is no additional planning or grading call. The model can flag missing source material. A local check rejects an exact repeat of the essence as a walkthrough. Neither mechanism guarantees accuracy.
+
+The internal package ID is retained so earlier installations update in place. Personal preferences in other chats are never assumed.
 
 ## Build and test
 
@@ -31,7 +48,7 @@ These checks use synthetic notes, temporary signing keys, a loopback callback an
 ## Install and try it
 1. In Anki Desktop open Tools → Add-ons → Install from file, choose the .ankiaddon and restart. Use a disposable profile with a copy of an ordinary Basic note for testing.
 2. Open Tools → Workbench • ChatGPT account → Continue with ChatGPT. Approve the requested plan permission in the system browser. Return to Anki within three minutes. A local callback listens on 127.0.0.1 during sign-in. Local firewall policy may block it.
-3. In Tools → Workbench • Draft cards check that the model list appears. Choose one card. Enter “A Bash beginner knows pipes. Teach why false | true succeeds using one worked prediction.” Preview the outgoing request, then send. Expect a question, essence, walkthrough, check and follow-up. Saving exports all drafts. Import the TXT file as Basic with HTML, tab separator, Front / Back / Tags, choosing the deck and reviewing duplicate options.
+3. In Tools → Workbench • Draft cards check that the model list appears. Choose one card. Enter “Teach a beginner why doubling both sides of a square quadruples its area.” Preview the outgoing request, then send. Expect a question, essence and walkthrough. Checks and follow-ups are optional. Saving exports all drafts. Import the TXT file as Basic with HTML, tab separator, Front / Back / Tags, choosing the deck and reviewing duplicate options.
 4. During review reveal the answer. Tools → Workbench • Revise current note. Select a text block. Highlight a unique phrase within it or leave unselected for the whole displayed block. Try “Explain this phrase in simpler words without changing its meaning.” Review the outgoing content and compare the choices. Cancel to discard or confirm a replacement. Inspect the note afterwards. Only the selected range should change. A shared field affects all sibling cards.
 5. Use the account menu to sign out before switching accounts. Manage usage opens ChatGPT settings. If sign-in fails check plan eligibility, permissions, network and browser. For support report the stage and error only. Never share callback URLs, tokens or sensitive notes.
 

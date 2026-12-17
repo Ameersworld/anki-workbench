@@ -17,7 +17,7 @@ print('blocks',n)
 raw='<p>foo &amp; x &gt; y</p>'
 a,b=core.span(raw,core.blocks(raw)[0],'x > y')
 assert raw[a:b]=='x &gt; y'
-r={k:'one' for k in core.keys};r['solution']='echo "a"\n\tfoo'
+r={k:'one' for k in core.keys};r['walkthrough']='A second step';r['solution']='echo "a"\n\tfoo'
 assert len(core.export(core.validate('generate',{'cards':[r]},1)).splitlines()[-1].split('\t'))==3
 assert json.loads(core.payload('revise','model',{}))['store']==False
 for fn in [lambda:core.span('foo foo',(0,7,'foo foo'),'foo'),lambda:core.validate('generate',{'cards':[r,r]},2),lambda:core.validate('revise',{'candidates':[{}]},3)]:
@@ -79,3 +79,51 @@ def deny(ep,**kw):
 with patch.object(plan,'read',deny),patch.object(plan.secrets,'token_urlsafe',return_value='n'),patch.object(plan,'callback',return_value=('alpha','test','uri')):
  fail(lambda:plan.login('host',{}))
 print('Signatures, callback, grant, identity, catalog, simulated refresh and streaming checks passed')
+
+import teaching
+from build import public
+assert all((pathlib.Path("addon") / name).is_file() for name in public)
+for goal, task in [
+    ("recall", "Produce everyday Spanish greetings"),
+    ("explain", "Explain why successive percentage changes differ"),
+    ("apply", "Scale a recipe"),
+    ("interpret", "Interpret a historical source"),
+    ("auto", "Learn musical intervals"),
+]:
+    ctx = dict(request=task, count=1, goal=goal, source="EXCERPT", example="STYLE")
+    body = json.loads(core.payload("generate", "test-model", ctx))
+    instructions = body["instructions"]
+    assert json.loads(body["input"][0]["content"]) == ctx
+    assert "EXCERPT" not in instructions and "STYLE" not in instructions
+    assert "DevOps" not in instructions and "name: author" in instructions
+    for key in ("recall","apply","explain","interpret"):
+        example = (teaching.ROOT / "author" / (key + ".md")).read_text(encoding="utf8")
+        assert (example in instructions) == (goal in ("auto", key))
+assert "name: author" not in teaching.instructions("revise")
+assert "name: revise" in teaching.instructions("revise")
+assert "Self-check" in core.export([r])
+assert "A second step" in core.export([r])
+for data in ({"cards":[dict(r,walkthrough=r["essence"])]}, {"needs_context":"Please supply the poem."}):
+    try:
+        core.validate("generate", data, 1)
+    except ValueError:
+        continue
+    raise AssertionError("Rejected output was accepted")
+print("Skill routing, source separation, export and quality checks passed")
+
+models = [('Other','other'), ('Astra',core.ASTRA)]
+assert core.preference(models,'generate',{}) == (core.ASTRA,'low')
+assert core.preference(models,'revise',{}) == ('other',None)
+assert core.preference(models[:1],'generate',{'model':core.ASTRA,'effort':'low'}) == ('other',None)
+assert core.preference(models,'generate',{'model':'other','effort':'high'}) == ('other',None)
+assert json.loads(core.payload('generate',core.ASTRA,{},'low'))['reasoning']=={'effort':'low'}
+assert 'reasoning' not in json.loads(core.payload('revise','other',{}))
+minimal=dict(r,check='',followup='',answer='')
+assert core.export(core.validate('generate',{'cards':[minimal]},1)).count('<details>')==1
+for invalid in [lambda:core.payload('generate','other',{},'low'),
+                lambda:core.validate('generate',{'cards':[dict(minimal,followup='Why?')]},1),
+                lambda:core.validate('revise',{'candidates':[dict(approach='x',replacement='y',check='')]},3)]:
+    try:invalid()
+    except ValueError:continue
+    raise AssertionError('Invalid request or result accepted')
+print('Model preference, reasoning and optional folds passed')

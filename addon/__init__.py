@@ -1,7 +1,7 @@
 from aqt import mw, gui_hooks
 from aqt.qt import QAction,QDialog,QVBoxLayout,QLabel,QPlainTextEdit,QPushButton,QComboBox,QFileDialog,QMessageBox
 from aqt.utils import showInfo
-from . import core,plan
+from . import core,plan,teaching
 import uuid,html,webbrowser
 from pathlib import Path
 session=None
@@ -89,13 +89,34 @@ def run(mode):
   choose.currentIndexChanged.connect(lambda i:original.setPlainText(options[i][1][2]))
   label('What should change? The request includes plain text from all fields on this note.')
  else:
-  label('Enter a topic, prerequisites and target task. Paste any reference material or approved examples here. No collection content is read for generation.')
+  label('Choose a learning goal and number of cards. Automatic works with a topic alone.')
+  goal=add(QComboBox())
+  for key,title in teaching.GOALS.items():goal.addItem(title,key)
   count=add(QComboBox());count.addItems(['1','2','3','4']);count.setCurrentIndex(2)
  prompt=area('')
+ extras=[]
+ if not revision:
+  prompt.setPlaceholderText('What do you want to learn? Include your level or prior knowledge if useful.')
+  for hint in ['Optional source material to learn from', 'Optional example of a card you like']:
+   boxfield=area('');boxfield.setPlaceholderText(hint);boxfield.setMaximumHeight(62);extras.append(boxfield)
+  extras.append(goal)
  label('Using ChatGPT plan • '+account_name(active.account))
  add(QPushButton('Manage usage')).clicked.connect(usage)
  modelbox=add(QComboBox())
  for name,slug in active.models:modelbox.addItem(name,slug)
+ pref_key=active.account["client"] + "/" + mode
+ saved=(mw.addonManager.getConfig(__name__) or {}).get("choices",{}).get(pref_key,{})
+ selected,initial=core.preference(active.models,mode,saved)
+ modelbox.setCurrentIndex(modelbox.findData(selected))
+ effortbox=add(QComboBox())
+ effortbox.addItem("Reasoning • model default",None)
+ for level in core.EFFORTS:effortbox.addItem("Reasoning • "+level,level)
+ def refresh_effort(*args):
+  effortbox.setCurrentIndex(0)
+  effortbox.setEnabled(modelbox.currentData()==core.ASTRA)
+ modelbox.currentIndexChanged.connect(refresh_effort)
+ refresh_effort()
+ if initial:effortbox.setCurrentIndex(effortbox.findData(initial))
  send=add(QPushButton('Preview exact request…'))
  results=add(QComboBox());preview=area('',True)
  apply=add(QPushButton('Confirm selected edit…' if revision else 'Save this batch as Anki TXT…'));apply.setEnabled(False)
@@ -109,8 +130,12 @@ def run(mode):
    preview.setPlainText('BEFORE\n'+state['before']+'\n\nAFTER\n'+r['replacement']+'\n\nCHECK\n'+r['check'])
   else:preview.setPlainText('\n\n'.join(k.upper()+'\n'+r[k] for k in core.keys if r[k]))
  results.currentIndexChanged.connect(display)
+ effortbox.currentIndexChanged.connect(invalidate)
  prompt.textChanged.connect(invalidate);modelbox.currentIndexChanged.connect(invalidate)
  (choose if revision else count).currentIndexChanged.connect(invalidate)
+ if not revision:
+  goal.currentIndexChanged.connect(invalidate)
+  for field in extras[:2]:field.textChanged.connect(invalidate)
  def request():
   text=prompt.toPlainText().strip()
   if not text:return showInfo('Enter your instructions first.')
@@ -123,20 +148,28 @@ def run(mode):
    state.update(name=name,i=i,j=j,before=html.unescape(raw[i:j]))
    context.update(field=name,selected=state['before'],block=block[2],note={k:'\n'.join(x[2] for x in core.blocks(v)) for k,v in snapshot.items()})
    amount=3
-  else:amount=int(count.currentText());context['count']=amount
-  model=modelbox.currentData();body=core.payload(mode,model,context)
+  else:
+   amount=int(count.currentText())
+   context.update(count=amount,goal=goal.currentData(),source=extras[0].toPlainText(),example=extras[1].toPlainText())
+  model=modelbox.currentData();effort=effortbox.currentData()
+  body=core.payload(mode,model,context,effort)
   confirm=QDialog(d);confirm.setWindowTitle('Review outgoing content • OpenAI');confirm.resize(720,530)
   layout=QVBoxLayout(confirm);view=QPlainTextEdit();view.setReadOnly(True);view.setPlainText(body);layout.addWidget(view)
   go=QPushButton('Send once using ChatGPT plan');go.clicked.connect(confirm.accept);layout.addWidget(go)
   if not confirm.exec():return
-  controls=[send,prompt,modelbox,choose if revision else count]
+  controls=[send,prompt,modelbox,choose if revision else count]+extras
+  effortbox.setEnabled(False)
   for w in controls:w.setEnabled(False)
   preview.setPlainText('Waiting for response…')
   def done(future):
    if not d.isVisible():return
+   effortbox.setEnabled(model==core.ASTRA)
    for w in controls:w.setEnabled(True)
    try:
     rows=core.validate(mode,future.result(),amount)
+    cfg=mw.addonManager.getConfig(__name__) or {}
+    cfg.setdefault('choices',{})[pref_key]=dict(model=model,effort=effort)
+    mw.addonManager.writeConfig(__name__,cfg)
     state['rows']=rows
     for idx,r in enumerate(rows):results.addItem(str(idx+1)+'   '+(r['approach'] if revision else r['front'][:84]))
     apply.setEnabled(True)

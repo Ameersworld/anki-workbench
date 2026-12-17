@@ -1,6 +1,9 @@
 import re,json,html,urllib.request,urllib.error
 from html.parser import HTMLParser
-from pathlib import Path
+if __package__:
+ from . import teaching
+else:
+ import teaching
 class Parts(HTMLParser):
  def __init__(self,raw):
   super().__init__(convert_charrefs=False)
@@ -36,14 +39,25 @@ def patch(raw,i,j,replacement):
  return raw[:i]+html.escape(replacement).replace('\n','<br>')+raw[j:]
 keys='front evidence essence solution walkthrough check followup answer pattern'.split()
 def validate(mode,obj,count):
- rows=obj['cards' if mode=='generate' else 'candidates']
+ if not isinstance(obj,dict):raise ValueError('Expected an object.')
+ if mode=='generate' and isinstance(obj.get('needs_context'),str):
+  raise ValueError('More context needed — '+obj['needs_context'][:300])
+ rows=obj.get('cards' if mode=='generate' else 'candidates')
  if not isinstance(rows,list) or not 1<=len(rows)<=count:raise ValueError('No usable result or too many items. Narrow the request.')
+ if mode=='generate' and len(rows)!=count:raise ValueError('Incomplete batch. Try a smaller count.')
  seen=set()
  for r in rows:
   fields=keys if mode=='generate' else ['approach','replacement','check']
-  if set(r)!=set(fields) or any(not isinstance(r[k],str) or (not r[k].strip() and k not in ('evidence','solution')) for k in fields):raise ValueError('Incomplete response. Nothing changed.')
+  optional = {'evidence','solution','check','followup','answer'} if mode=='generate' else set()
+  if not isinstance(r,dict) or set(r)!=set(fields) or any(
+      not isinstance(r[k],str) or (not r[k].strip() and k not in optional) for k in fields):
+   raise ValueError('Incomplete response. Nothing changed.')
+  if mode=='generate' and bool(r['followup'].strip()) != bool(r['answer'].strip()):
+   raise ValueError('A follow-up needs both a question and an answer.')
   ident=r.get('front',r.get('replacement')).strip().casefold()
   if ident in seen:raise ValueError('Duplicate result. Nothing changed.')
+  if mode=='generate' and r['essence'].strip().casefold()==r['walkthrough'].strip().casefold():
+   raise ValueError('The walkthrough repeats the essence. Request a worked example.')
   seen.add(ident)
   if mode=='generate' and not re.fullmatch('[a-z0-9-]{1,70}',r['pattern']):raise ValueError('Invalid pattern tag.')
  return rows
@@ -54,9 +68,33 @@ def export(rows):
  for r in rows:
   f='<div style="text-align:left">'+fmt(r['front'])+code(r['evidence'])+'</div>'
   b='<div style="text-align:left"><b>Essence</b><p>'+fmt(r['essence'])+'</p>'+code(r['solution'])
-  for h,t in [('Worked walkthrough',r['walkthrough']),('Practical verification',r['check']),(r['followup'],r['answer'])]:
+  for h,t in [('Worked walkthrough',r['walkthrough']),('Self-check',r['check']),(r['followup'],r['answer'])]:
+   if not t.strip():continue
    b+='<details><summary>'+fmt(h)+'</summary><p>'+fmt(t)+'</p></details>'
   lines.append('\t'.join([f,b+'</div>','pattern::'+r['pattern']]))
  return '\n'.join(lines)+'\n'
-def payload(mode,model,context):
- return json.dumps(dict(model=model,store=False,instructions=Path(__file__).with_name(mode+'.md').read_text(encoding='utf8'),stream=True,input=[dict(role='user',content=json.dumps(context,ensure_ascii=False))]),ensure_ascii=False,indent=2)
+
+ASTRA = "gpt-6.3-astra"
+EFFORTS = ("low", "medium", "high", "xhigh", "max")
+
+
+def preference(models, mode, saved):
+    available = [slug for _, slug in models]
+    selected = saved.get("model")
+    if selected in available:
+        effort = saved.get("effort")
+        return selected, effort if selected == ASTRA and effort in EFFORTS else None
+    if mode == "generate" and ASTRA in available:
+        return ASTRA, "low"
+    return available[0], None
+
+
+def payload(mode, model, context, effort=None):
+    data = dict(model=model, store=False, stream=True,
+                instructions=teaching.instructions(mode, context.get("goal", "auto")),
+                input=[dict(role="user", content=json.dumps(context, ensure_ascii=False))])
+    if effort:
+        if model != ASTRA or effort not in EFFORTS:
+            raise ValueError("Unsupported reasoning setting")
+        data["reasoning"] = {"effort": effort}
+    return json.dumps(data, ensure_ascii=False, indent=2)
