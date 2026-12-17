@@ -58,8 +58,8 @@ Compare the suggestions and approve one. Everything outside your selection stays
 
 1. **Build** · From the project root, run `python build.py` with Python 3.10 or later.
 2. **Install** · In Anki Desktop, open **Tools → Add-ons → Install from file**, select `Anki-Workbench-0.4.1.ankiaddon` and restart.
-3. **Draft** · Open **Tools → Workbench • Manual • Draft cards**. Try *“Teach a beginner why doubling the side length of a square quadruples its area.”*
-4. **Preview** · Choose **Copy prompt and paste reply**. Send the prompt in ChatGPT, paste the complete JSON reply back into Workbench and choose **Validate and preview**.
+3. **Connect ChatGPT** · Open **Tools → Workbench • ChatGPT account → Continue with ChatGPT**. Approve plan access in your browser and return to Anki within three minutes.
+4. **Draft your first card** · Open **Tools → Workbench • Draft cards**. Enter a topic, choose **Preview exact request**, then **Send once using ChatGPT plan**. Review the draft right in Anki.
 
 ## Guides
 
@@ -68,9 +68,9 @@ Compare the suggestions and approve one. Everything outside your selection stays
 
 **Direct drafting**
 
-In Tools → Workbench • Draft cards check that the model list appears. Choose one card. Enter “Teach a beginner why doubling both sides of a square quadruples its area.” Preview the outgoing request, then send. Expect a question, essence and walkthrough. Checks and follow-ups are optional.
+In Tools → Workbench • Draft cards check that the model list appears. Choose one card. Enter “Teach a beginner why doubling the side length of a square quadruples its area.” Preview the outgoing request, then send. Expect a question, essence and walkthrough. Checks and follow-ups are optional.
 
-**Importing drafts from either mode**
+**Importing drafts**
 
 Saving exports all drafts. Import the TXT file as Basic with HTML, tab separator, Front / Back / Tags, choosing the deck and reviewing duplicate options.
 
@@ -81,22 +81,35 @@ During review reveal the answer. Tools → Workbench • Revise current note. Se
 </details>
 
 <details>
-<summary><strong>Connect ChatGPT · Manual mode, Go and direct sign-in</strong></summary>
+<summary><strong>Troubleshoot your ChatGPT connection</strong></summary>
 
-**Using Go?** Start with **Tools → Workbench • Manual • Draft cards** for a route that works independently of third-party sign-in. Choose Economy, enter a topic, then choose **Copy prompt and paste reply**. Review the text, copy it to a ChatGPT conversation, paste the complete JSON response back and choose **Validate and preview**. Manual revision works the same way during review. You choose the model in ChatGPT. This uses your normal chat allowance. The add-on makes no network request in manual mode.
+Start with **Continue with ChatGPT** on every plan, including Go. Workbench checks which permissions and models your account has. You don’t need an API key. Direct access on Go is still unverified.
 
-For direct access use **Tools → Workbench • ChatGPT account**. Workbench checks the granted permission and visible model catalogue. It never asks you to identify your subscription or supply an API key. OpenAI’s [help page](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites) discusses Go and open-source tools. Its [developer quickstart](https://developers.openai.com/siwc/quickstart) lists eligible Plus and Pro users. Direct Go access is unconfirmed. If consent, models or plan usage are unavailable, use the manual actions. A profile cannot grant account access or bypass a usage limit.
+| Where you get stuck | What to check |
+|---|---|
+| The browser opens the wrong account | Sign out in **Workbench • ChatGPT account**, then reconnect with the intended account or workspace. |
+| Anki is still waiting after sign-in | Check your connection and default browser. Anki listens on `127.0.0.1` for three minutes. If the request timed out, restart sign-in. A local firewall may block the callback. |
+| You signed in but can’t see any models | Check that you approved plan access and that your account is [eligible for app usage](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites). Reconnect after correcting permissions. |
+| You can see models but a request fails | Check **Manage usage** for account limits. If you’ve reached a limit, wait for it to reset before retrying. |
 
-Open Tools → Workbench • ChatGPT account → Continue with ChatGPT. Approve the requested plan permission in the system browser. Return to Anki within three minutes. A local callback listens on 127.0.0.1 during sign-in. Local firewall policy may block it.
+If you need support, share the step that failed and the error message. Keep callback URLs, tokens and private notes out of reports.
 
-Use the account menu to sign out before switching accounts. Manage usage opens ChatGPT settings. If sign-in fails check plan eligibility, permissions, network and browser. For support report the stage and error only. Never share callback URLs, tokens or sensitive notes.
+**Last resort · Manual transfer**
+
+Use this only if you’ve tried the relevant fixes and still can’t connect Workbench to ChatGPT, or if your account doesn’t support direct access.
+
+1. Open **Tools → Workbench • Manual • Draft cards** or **Manual • Revise current note**.
+2. Enter your instructions and choose **Copy prompt and paste reply**. Review the prompt, then select **Copy prompt to clipboard**.
+3. Send it in ChatGPT. Paste the complete JSON reply back into Workbench and choose **Validate and preview**.
+
+You can still compare edits and preview cards in Anki. ChatGPT’s normal usage limits apply. Workbench makes no network request in this mode.
 
 </details>
 
 <details>
 <summary><strong>Choose a profile · Economy, Balanced or Maximum quality</strong></summary>
 
-Profiles change the amount of work requested while keeping the same core teaching standard. Any account can select any profile. Manual starts on Economy and direct starts on Balanced.
+Profiles change the amount of work requested while keeping the same core teaching standard. Any account can select any profile. Direct mode starts on Balanced. Manual mode defaults to Economy.
 
 | Profile | Default drafts | Maximum edit candidates | Revision context | Preferred direct model |
 |---|---:|---:|---|---|
