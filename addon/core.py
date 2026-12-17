@@ -1,6 +1,9 @@
 import re,json,html,urllib.request,urllib.error
 from html.parser import HTMLParser
-from pathlib import Path
+if __package__:
+ from . import teaching
+else:
+ import teaching
 class Parts(HTMLParser):
  def __init__(self,raw):
   super().__init__(convert_charrefs=False)
@@ -36,14 +39,20 @@ def patch(raw,i,j,replacement):
  return raw[:i]+html.escape(replacement).replace('\n','<br>')+raw[j:]
 keys='front evidence essence solution walkthrough check followup answer pattern'.split()
 def validate(mode,obj,count):
- rows=obj['cards' if mode=='generate' else 'candidates']
+ if not isinstance(obj,dict):raise ValueError('Expected an object.')
+ if mode=='generate' and isinstance(obj.get('needs_context'),str):
+  raise ValueError('More context needed — '+obj['needs_context'][:300])
+ rows=obj.get('cards' if mode=='generate' else 'candidates')
  if not isinstance(rows,list) or not 1<=len(rows)<=count:raise ValueError('No usable result or too many items. Narrow the request.')
+ if mode=='generate' and len(rows)!=count:raise ValueError('Incomplete batch. Try a smaller count.')
  seen=set()
  for r in rows:
   fields=keys if mode=='generate' else ['approach','replacement','check']
-  if set(r)!=set(fields) or any(not isinstance(r[k],str) or (not r[k].strip() and k not in ('evidence','solution')) for k in fields):raise ValueError('Incomplete response. Nothing changed.')
+  if not isinstance(r,dict) or set(r)!=set(fields) or any(not isinstance(r[k],str) or (not r[k].strip() and k not in ('evidence','solution')) for k in fields):raise ValueError('Incomplete response. Nothing changed.')
   ident=r.get('front',r.get('replacement')).strip().casefold()
   if ident in seen:raise ValueError('Duplicate result. Nothing changed.')
+  if mode=='generate' and r['essence'].strip().casefold()==r['walkthrough'].strip().casefold():
+   raise ValueError('The walkthrough repeats the essence. Request a worked example.')
   seen.add(ident)
   if mode=='generate' and not re.fullmatch('[a-z0-9-]{1,70}',r['pattern']):raise ValueError('Invalid pattern tag.')
  return rows
@@ -54,9 +63,9 @@ def export(rows):
  for r in rows:
   f='<div style="text-align:left">'+fmt(r['front'])+code(r['evidence'])+'</div>'
   b='<div style="text-align:left"><b>Essence</b><p>'+fmt(r['essence'])+'</p>'+code(r['solution'])
-  for h,t in [('Worked walkthrough',r['walkthrough']),('Practical verification',r['check']),(r['followup'],r['answer'])]:
+  for h,t in [('Worked walkthrough',r['walkthrough']),('Self-check',r['check']),(r['followup'],r['answer'])]:
    b+='<details><summary>'+fmt(h)+'</summary><p>'+fmt(t)+'</p></details>'
   lines.append('\t'.join([f,b+'</div>','pattern::'+r['pattern']]))
  return '\n'.join(lines)+'\n'
 def payload(mode,model,context):
- return json.dumps(dict(model=model,store=False,instructions=Path(__file__).with_name(mode+'.md').read_text(encoding='utf8'),stream=True,input=[dict(role='user',content=json.dumps(context,ensure_ascii=False))]),ensure_ascii=False,indent=2)
+ return json.dumps(dict(model=model,store=False,instructions=teaching.instructions(mode,context.get('goal','auto')),stream=True,input=[dict(role='user',content=json.dumps(context,ensure_ascii=False))]),ensure_ascii=False,indent=2)

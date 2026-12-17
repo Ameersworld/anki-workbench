@@ -1,7 +1,7 @@
 from aqt import mw, gui_hooks
 from aqt.qt import QAction,QDialog,QVBoxLayout,QLabel,QPlainTextEdit,QPushButton,QComboBox,QFileDialog,QMessageBox
 from aqt.utils import showInfo
-from . import core,plan
+from . import core,plan,teaching
 import uuid,html,webbrowser
 from pathlib import Path
 session=None
@@ -89,9 +89,17 @@ def run(mode):
   choose.currentIndexChanged.connect(lambda i:original.setPlainText(options[i][1][2]))
   label('What should change? The request includes plain text from all fields on this note.')
  else:
-  label('Enter a topic, prerequisites and target task. Paste any reference material or approved examples here. No collection content is read for generation.')
+  label('Choose a learning goal and number of cards. Automatic works with a topic alone.')
+  goal=add(QComboBox())
+  for key,title in teaching.GOALS.items():goal.addItem(title,key)
   count=add(QComboBox());count.addItems(['1','2','3','4']);count.setCurrentIndex(2)
  prompt=area('')
+ extras=[]
+ if not revision:
+  prompt.setPlaceholderText('What do you want to learn? Include your level or prior knowledge if useful.')
+  for hint in ['Optional source material to learn from', 'Optional example of a card you like']:
+   boxfield=area('');boxfield.setPlaceholderText(hint);boxfield.setMaximumHeight(62);extras.append(boxfield)
+  extras.append(goal)
  label('Using ChatGPT plan • '+account_name(active.account))
  add(QPushButton('Manage usage')).clicked.connect(usage)
  modelbox=add(QComboBox())
@@ -111,6 +119,9 @@ def run(mode):
  results.currentIndexChanged.connect(display)
  prompt.textChanged.connect(invalidate);modelbox.currentIndexChanged.connect(invalidate)
  (choose if revision else count).currentIndexChanged.connect(invalidate)
+ if not revision:
+  goal.currentIndexChanged.connect(invalidate)
+  for field in extras[:2]:field.textChanged.connect(invalidate)
  def request():
   text=prompt.toPlainText().strip()
   if not text:return showInfo('Enter your instructions first.')
@@ -123,13 +134,15 @@ def run(mode):
    state.update(name=name,i=i,j=j,before=html.unescape(raw[i:j]))
    context.update(field=name,selected=state['before'],block=block[2],note={k:'\n'.join(x[2] for x in core.blocks(v)) for k,v in snapshot.items()})
    amount=3
-  else:amount=int(count.currentText());context['count']=amount
+  else:
+   amount=int(count.currentText())
+   context.update(count=amount,goal=goal.currentData(),source=extras[0].toPlainText(),example=extras[1].toPlainText())
   model=modelbox.currentData();body=core.payload(mode,model,context)
   confirm=QDialog(d);confirm.setWindowTitle('Review outgoing content • OpenAI');confirm.resize(720,530)
   layout=QVBoxLayout(confirm);view=QPlainTextEdit();view.setReadOnly(True);view.setPlainText(body);layout.addWidget(view)
   go=QPushButton('Send once using ChatGPT plan');go.clicked.connect(confirm.accept);layout.addWidget(go)
   if not confirm.exec():return
-  controls=[send,prompt,modelbox,choose if revision else count]
+  controls=[send,prompt,modelbox,choose if revision else count]+extras
   for w in controls:w.setEnabled(False)
   preview.setPlainText('Waiting for response…')
   def done(future):

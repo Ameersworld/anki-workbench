@@ -1,0 +1,2 @@
+Solve, build or perform. Supply starting conditions and constraints. Give a full solution, trace the first consequential choice and show how to check it. For physical skills distinguish a verbal cue from evidence of successful practice.
+Example. A recipe serves four and uses 300 g of flour. How much for six at the same ratio? Essence gives 450 g and the factor 6/4. Show 75 g per serving as a second way to reconstruct the result. Check by dividing 450 by six. An answer of 200 g suggests the scaling ratio was reversed. Avoid requiring multiple unrelated solutions.
