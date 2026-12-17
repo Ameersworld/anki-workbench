@@ -25,7 +25,11 @@ Your notes say *“Successive percentage changes are multiplicative.”* What wo
 <details>
 <summary><strong>Walk me through the calculation</strong></summary>
 
-The price went up by £20, so to get back to £100 you’d have to take £20 off. But when the shop offers 20% off, what price is on the tag? It’s £120. A fifth of that is £24. The discount wipes out the £20 increase and takes another £4 off.
+Suppose an item costs £100. A 20% increase takes it to £120.
+
+A subsequent 20% decrease removes £24, leaving £96.
+
+The percentage is identical, but the amount to which it applies has changed.
 
 </details>
 
