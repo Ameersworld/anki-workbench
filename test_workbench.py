@@ -1,0 +1,81 @@
+import sys,csv,zipfile,pathlib,html,json
+sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent / 'addon'))
+import core
+n=0
+for row in [
+ ('<p>What is 2 &lt; 3?</p>', '<details><summary>Trace</summary><pre>a &amp; b<br>c</pre></details>'),
+ ('<div>Unicode Δ</div>', '<p>first</p><p>first</p><p>&#39;test&#39;</p>'),
+]:
+ for raw in row[:2]:
+  for block in core.blocks(raw):
+   i,j=core.span(raw,block,'')
+   assert html.unescape(raw[i:j])==block[2]
+   x=core.patch(raw,i,j,'a<b & c')
+   assert x==raw[:i]+'a&lt;b &amp; c'+raw[j:]
+   n+=1
+print('blocks',n)
+raw='<p>foo &amp; x &gt; y</p>'
+a,b=core.span(raw,core.blocks(raw)[0],'x > y')
+assert raw[a:b]=='x &gt; y'
+r={k:'one' for k in core.keys};r['solution']='echo "a"\n\tfoo'
+assert len(core.export(core.validate('generate',{'cards':[r]},1)).splitlines()[-1].split('\t'))==3
+assert json.loads(core.payload('revise','model',{}))['store']==False
+for fn in [lambda:core.span('foo foo',(0,7,'foo foo'),'foo'),lambda:core.validate('generate',{'cards':[r,r]},2),lambda:core.validate('revise',{'candidates':[{}]},3)]:
+ try:fn()
+ except ValueError:continue
+ raise Exception
+import plan, time, io
+from unittest.mock import patch
+from cryptography.hazmat.primitives.asymmetric import rsa,padding
+from cryptography.hazmat.primitives import hashes
+from urllib.parse import urlsplit,parse_qs,urlencode
+from urllib.request import urlopen
+from threading import Thread
+key=rsa.generate_private_key(public_exponent=65537,key_size=2048)
+jwk=dict(kid='fixture',kty='RSA',n=plan.b64(key.public_key().public_numbers().n.to_bytes(256,'big')),e='AQAB')
+def js(x):return plan.b64(json.dumps(x).encode())
+def token(**claims):
+ payload=dict(iss=plan.AUTH,sub='demo',aud='alpha',nonce='n',exp=time.time()+900)
+ payload.update(claims)
+ msg=js(dict(alg='RS256',kid='fixture'))+'.'+js(payload)
+ return msg+'.'+plan.b64(key.sign(msg.encode(),padding.PKCS1v15(),hashes.SHA256()))
+def fail(fn):
+ try:fn()
+ except plan.Problem:return
+ raise AssertionError
+assert plan.verify(token(),'alpha','n',[jwk])['sub']=='demo'
+for invalid in (dict(nonce='wrong'),dict(aud='wrong'),dict(iss='wrong'),dict(exp=0)):
+ fail(lambda:plan.verify(token(**invalid),'alpha','n',[jwk]))
+fail(lambda:plan.verify(token(),'alpha','n',[dict(jwk,n=plan.b64(bytes([255])*256))]))
+def fake_browser(uri):
+ q=parse_qs(urlsplit(uri).query)
+ def callback():
+  with urlopen(q['redirect_uri'][0]+'?'+urlencode(dict(state=q['state'][0],code='fake',client_id='alpha')),timeout=5) as f:assert f.status==200
+ Thread(target=callback,daemon=True).start()
+ return True
+with patch.object(plan.webbrowser,'open',fake_browser):
+ assert plan.callback('state','n','v','host',None)[0]=='alpha'
+ fail(lambda:plan.callback('state','n','v','host','other'))
+def fake(endpoint,**kw):
+ if endpoint==plan.TOKEN:return dict(scope=plan.GRANT,id_token=token(),access_token='test',refresh_token='refresh')
+ if endpoint.endswith('openid-configuration'):return dict(issuer=plan.AUTH,jwks_uri=plan.AUTH+'/keys',revocation_endpoint=plan.AUTH+'/revoke')
+ if endpoint.endswith('/keys'):return dict(keys=[jwk])
+ if endpoint.endswith('/models'):return dict(models=[dict(display_name='Example',slug='demo',visibility='list'),dict(visibility='hide')])
+ raise Exception
+def event(t,**kw):return b'data: '+json.dumps(dict(type='response.'+t,**kw)).encode()+b'\n\n'
+sample=event('output_text.delta',delta='{"ok":true}')+event('completed')
+with patch.object(plan,'read',fake), patch.object(plan.secrets,'token_urlsafe',return_value='n'),patch.object(plan,'callback',return_value=('alpha','test','uri')):
+ sess=plan.login('host',{})
+ assert sess.models==[('Example','demo')]
+ fail(lambda:plan.login('host',{'sub':'other'}))
+ sess.expires=0
+ with patch.object(plan,'fetch',return_value=io.BytesIO(sample)):assert sess.send('{}')['ok']
+for t in ['incomplete','failed','error']:fail(lambda:plan.stream(io.BytesIO(event(t))))
+fail(lambda:plan.stream(io.BytesIO(sample.split(b'\n')[:1][0])))
+def deny(ep,**kw):
+ obj=fake(ep,**kw)
+ if ep==plan.TOKEN:obj['scope']='openid'
+ return obj
+with patch.object(plan,'read',deny),patch.object(plan.secrets,'token_urlsafe',return_value='n'),patch.object(plan,'callback',return_value=('alpha','test','uri')):
+ fail(lambda:plan.login('host',{}))
+print('Signatures, callback, grant, identity, catalog, simulated refresh and streaming checks passed')
