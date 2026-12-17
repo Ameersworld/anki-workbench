@@ -1,17 +1,58 @@
 # Anki Workbench
 
-An experimental Anki Desktop add-on for drafting worked flashcards and revising a selected passage using an eligible ChatGPT plan.
+**Learn from a worked example the first time. Check the gist in seconds once you know it.**
 
-**0.3 preview** · Designed for Qt6 Anki Desktop. The live interface and real sign-in flow still need testing. Start in a disposable profile with ordinary Basic notes.
+A new card can feel impossible when its answer skips the step you need to understand. A month later, reading a full page to check one idea slows down every review. Anki Workbench lets you keep both versions of the answer on the same card.
 
-## Two ways to use it
+**0.4 preview** for Anki Desktop (Qt6). Draft cards on any subject or repair one passage in a note you already study. Try a disposable profile first. Live Anki and ChatGPT Go testing are still pending.
 
-* **Draft cards** generates one to four cards from a learning objective. Each card has a short answer, a folded explanation, and optional exercises or follow-ups. Preview the batch and save an Anki-compatible text file.
-* **Revise current note** lets you select a passage in the add-on editor and compare up to three rewrites. The add-on inserts the chosen plain text into the selected range after checking the original note for intervening edits.
+## What a review looks like
 
-## Model choices
+**Front** · A £100 item goes up by 20%, then down by 20%. Why doesn’t the price return to £100?
 
-Drafting preselects GPT-6.3 Astra with low reasoning when its exact model ID is listed. Low is an API setting. Equivalence to the ChatGPT Light preset has not been verified. Otherwise the first visible model is selected with its default reasoning. Revision starts with the first visible model too. Choose a different available model before sending. Workbench remembers successful choices separately for drafts and edits per account registration. Fixed reasoning levels are offered only for Astra. If a request fails, try the model default. No automatic retries or paid API fallback.
+**Essence** · It ends at £96. The second 20% applies to a larger amount.
+
+<details>
+<summary>Worked walkthrough</summary>
+
+Suppose an item costs £100. A 20% increase takes it to £120. A subsequent 20% decrease removes £24, leaving £96. The percentage is identical, but the amount to which it applies has changed.
+
+</details>
+
+On the first few reviews, open the walkthrough and follow the numbers. Once you can reconstruct the reasoning, the essence lets you grade your answer quickly. If you forget why it works, the explanation is still there. **You control the fold.** The add-on does not track maturity, rewrite cards as they age or change Anki’s scheduling.
+
+## What else gets in the way of learning?
+
+| Friction | What you can do in Workbench |
+|---|---|
+| A polished answer still leaves you wondering how anyone got there. | Supply your starting knowledge. Ask for a worked case that explains the missing step from beginning to end. |
+| A chapter turns into dozens of isolated facts. | Ask for one to four high-value questions. The authoring skill prioritises prerequisites, common cases, costly mistakes and transferable ideas. The export contains the full batch. |
+| You recognise the wording but struggle to apply the idea elsewhere. | Ask for a changed example or a self-check with an expected result. A separate follow-up is optional. |
+| One paragraph is confusing, but you like the rest of the card. | Select the passage, explain what’s wrong, compare alternatives and approve a replacement. Code limits the edit to that range and checks whether the note changed meanwhile. |
+| AI drafts feel generic or need constant reformatting. | Give source material and a favourite example separately. Preview the content and export to Anki Basic with HTML folds and pattern tags. |
+| You have a limited allowance or no direct integration. | Start with Economy, or copy a prepared prompt into ChatGPT and paste the reply back. Normal reviews require no model calls. |
+
+The same approach works for Spanish production, a maths derivation, a close reading of a poem or troubleshooting a service. The walkthrough can take whichever form best explains the idea. There is no prescribed word count.
+
+## ChatGPT Go and other plans
+
+**Using Go?** Start with **Tools → Workbench • Manual • Draft cards** for a route that works independently of third-party sign-in. Choose Economy, enter a topic, then choose **Copy prompt and paste reply**. Review the text, copy it to a ChatGPT conversation, paste the complete JSON response back and choose **Validate and preview**. Manual revision works the same way during review. You choose the model in ChatGPT. This uses your normal chat allowance. The add-on makes no network request in manual mode.
+
+For direct access use **Tools → Workbench • ChatGPT account**. Workbench checks the granted permission and visible model catalogue. It never asks you to identify your subscription or supply an API key. OpenAI’s [help page](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites) discusses Go and open-source tools. Its [developer quickstart](https://developers.openai.com/siwc/quickstart) lists eligible Plus and Pro users. Direct Go access is unconfirmed. If consent, models or plan usage are unavailable, use the manual actions. A profile cannot grant account access or bypass a usage limit.
+
+## Pick a usage profile
+
+Profiles change the amount of work requested while keeping the same core teaching standard. Any account can select any profile. Manual starts on Economy and direct starts on Balanced.
+
+| Profile | Default drafts | Maximum edit candidates | Revision context | Preferred direct model |
+|---|---:|---:|---|---|
+| Economy | 1 | 1 | Selected text and its block | First visible mini model |
+| Balanced | 3 | 3 | Whole note | Astra low for drafts, first listed for edits |
+| Maximum quality | 3 | 5 | Whole note and an extra self-review instruction | Astra medium |
+
+Choose 1–4 drafts in any profile. Economy skips the four illustrative guides on Automatic and keeps any source or style example you provide. Select a specific goal to include its guide. Maximum quality asks for an additional check within the same response. Exact edits can return just one candidate. The profiles are preferences, with no guarantee of lower cost or better results.
+
+When the preferred model is missing, the picker uses the first visible model. You can override it before sending. Fixed reasoning levels are offered for the exact GPT-6.3 Astra ID. Low is an API setting whose equivalence to ChatGPT Light is unverified. Successful choices are remembered per registration, profile and task. Manual mode remembers its profile separately. No automatic retries or paid API fallback.
 
 ## How the teaching skills work
 
@@ -24,7 +65,7 @@ Type a topic and leave the goal on Automatic, or select a practice goal. The sou
 | Solve, build or perform | Scale a recipe from four to six portions. Show the units. |
 | Interpret or evaluate | Which details in my supplied poem suggest a change of mood? Allow alternative readings. |
 
-The add-on loads its own Markdown skills. Automatic includes the four short guides so the model can select an approach. A selected goal loads just its own guide alongside the authoring workflow. Revising a passage loads only the revision skill. Each action uses a single inference request. There is no additional planning or grading call. The model can flag missing source material. A local check rejects an exact repeat of the essence as a walkthrough. Neither mechanism guarantees accuracy.
+The add-on loads its own Markdown skills. In Balanced and Maximum quality, Automatic includes the four short guides so the model can select an approach. A selected goal loads just its own guide alongside the authoring workflow. Revising a passage loads only the revision skill. Each direct action uses a single inference request. There is no additional planning or grading call. The model can flag missing source material. A local check rejects an exact repeat of the essence as a walkthrough. Neither mechanism guarantees accuracy.
 
 The internal package ID is retained so earlier installations update in place. Personal preferences in other chats are never assumed.
 
@@ -46,6 +87,7 @@ python test_workbench.py
 These checks use synthetic notes, temporary signing keys, a loopback callback and simulated OpenAI responses. They require no real account or deck. Run with assertions enabled.
 
 ## Install and try it
+
 1. In Anki Desktop open Tools → Add-ons → Install from file, choose the .ankiaddon and restart. Use a disposable profile with a copy of an ordinary Basic note for testing.
 2. Open Tools → Workbench • ChatGPT account → Continue with ChatGPT. Approve the requested plan permission in the system browser. Return to Anki within three minutes. A local callback listens on 127.0.0.1 during sign-in. Local firewall policy may block it.
 3. In Tools → Workbench • Draft cards check that the model list appears. Choose one card. Enter “Teach a beginner why doubling both sides of a square quadruples its area.” Preview the outgoing request, then send. Expect a question, essence and walkthrough. Checks and follow-ups are optional. Saving exports all drafts. Import the TXT file as Basic with HTML, tab separator, Front / Back / Tags, choosing the deck and reviewing duplicate options.
@@ -53,9 +95,9 @@ These checks use synthetic notes, temporary signing keys, a loopback callback an
 5. Use the account menu to sign out before switching accounts. Manage usage opens ChatGPT settings. If sign-in fails check plan eligibility, permissions, network and browser. For support report the stage and error only. Never share callback URLs, tokens or sensitive notes.
 
 ## Limits and privacy
-Eligible requests consume ChatGPT plan allowance or credits. There is no separate paid API fallback. Sign-in and model lookup do not send notes. Generation sends instructions and your supplied brief. Revision sends the selection, instructions and plain text from ALL fields on that note. Inspect the preview before sending. Never send secrets. Requests use store=false, which does not guarantee zero provider retention. Closing a dialog does not cancel an already submitted request.
+Eligible requests consume ChatGPT plan allowance or credits. There is no separate paid API fallback. Sign-in and model lookup do not send notes. Generation includes instructions, your brief and any supplied source and style example. Economy revisions include the field name, selected passage, containing text block and instructions. Other profiles also include text from ALL fields of the note. Manual mode copies the same material to your system clipboard on request. Clipboard history may retain it. Inspect the preview before sending. Never send secrets. Direct requests use store=false, which does not guarantee zero provider retention. Closing a dialog does not cancel an already submitted request.
 
-The add-on keeps a host ID, account labels, subject and issued client IDs in local add-on configuration shared across profiles. Access and refresh tokens are in process memory only. Sign in again after restarting or closing a profile. Explicit sign-out attempts remote revocation. Closing Anki only drops local session access. Manage or disconnect the integration in ChatGPT settings. Other installed add-ons share Anki's process, so use trusted add-ons only.
+The add-on keeps profile and model choices, a host ID, account labels, subject and issued client IDs in local add-on configuration shared across profiles. Access and refresh tokens are in process memory only. Sign in again after restarting or closing a profile. Explicit sign-out attempts remote revocation. Closing Anki only drops local session access. Manage or disconnect the integration in ChatGPT settings. Other installed add-ons share Anki's process, so use trusted add-ons only.
 
 Supports ordinary Basic text notes. Avoid cloze, media directives, MathJax and custom note types. One HTML text run per edit. Newline replacement uses line breaks. Anki may normalise HTML. No custom revision history. Back up the collection first. Local checks validate format and edit scope, not accuracy. The bundled generation and revision instructions do not read ChatGPT history, saved memories or external skills.
 

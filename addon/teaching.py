@@ -27,3 +27,25 @@ def instructions(mode, goal="auto"):
     if mode == "generate":
         sections.insert(1, "Use the applicable guidance only. These examples illustrate teaching choices.")
     return "\n\n".join(sections)
+
+
+PROFILES = {
+    "economy": ("Economy · Go friendly", 1, 1),
+    "balanced": ("Balanced", 3, 3),
+    "quality": ("Maximum quality", 3, 5),
+}
+
+
+def guidance(mode, goal, profile):
+    limit = PROFILES[profile][2]
+    if mode == "revise":
+        text = instructions(mode) + f"\nReturn at most {limit} candidate(s)."
+    elif profile == "economy" and goal == "auto":
+        text = (ROOT / "author/SKILL.md").read_text(encoding="utf8")
+    else:
+        text = instructions(mode, goal)
+    if profile == "quality":
+        text += ("\nBefore returning, check the substance against the supplied evidence. "
+                 "Try to find an alternative interpretation or missing step that would "
+                 "change the answer. Fix real errors without lengthening a good explanation.")
+    return text

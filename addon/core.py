@@ -78,23 +78,55 @@ ASTRA = "gpt-6.3-astra"
 EFFORTS = ("low", "medium", "high", "xhigh", "max")
 
 
-def preference(models, mode, saved):
+def preference(models, mode, saved, profile="balanced"):
     available = [slug for _, slug in models]
     selected = saved.get("model")
     if selected in available:
         effort = saved.get("effort")
         return selected, effort if selected == ASTRA and effort in EFFORTS else None
+    if profile == "economy":
+        small = next((s for s in available if "mini" in s.split("-")), None)
+        return small or available[0], None
+    if profile == "quality" and ASTRA in available:
+        return ASTRA, "medium"
     if mode == "generate" and ASTRA in available:
         return ASTRA, "low"
     return available[0], None
 
 
-def payload(mode, model, context, effort=None):
+def payload(mode, model, context, effort=None, profile="balanced"):
     data = dict(model=model, store=False, stream=True,
-                instructions=teaching.instructions(mode, context.get("goal", "auto")),
+                instructions=teaching.guidance(mode, context.get("goal", "auto"), profile),
                 input=[dict(role="user", content=json.dumps(context, ensure_ascii=False))])
     if effort:
         if model != ASTRA or effort not in EFFORTS:
             raise ValueError("Unsupported reasoning setting")
         data["reasoning"] = {"effort": effort}
     return json.dumps(data, ensure_ascii=False, indent=2)
+
+
+def manual_prompt(body):
+    data = json.loads(body)
+    return data["instructions"] + "\n\nTask data (JSON)\n" + data["input"][0]["content"]
+
+
+def parse_paste(raw):
+    raw = raw.strip()
+    if len(raw) > 500000:
+        raise ValueError("Reply is too large.")
+    if raw.startswith(("```json\n", "```\n")) and raw.endswith("```"):
+        raw = raw.split("\n", 1)[1][:-3]
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError:
+        raise ValueError("Paste only the complete JSON reply.") from None
+
+
+def revision_context(request, field, selected, block, snapshot, profile):
+    context = dict(request=request, field=field, selected=selected, block=block)
+    if profile != "economy":
+        context["note"] = {
+            name: "\n".join(part[2] for part in blocks(raw))
+            for name, raw in snapshot.items()
+        }
+    return context

@@ -127,3 +127,29 @@ for invalid in [lambda:core.payload('generate','other',{},'low'),
     except ValueError:continue
     raise AssertionError('Invalid request or result accepted')
 print('Model preference, reasoning and optional folds passed')
+
+snapshot = {"Front":"unrelated question", "Back":"selected block<br>private detail"}
+for profile, limit in [('economy', 1), ('balanced', 3), ('quality', 5)]:
+    context = core.revision_context('clarify','Back','selected','selected block',snapshot,profile)
+    body = core.payload('revise','example',context,profile=profile)
+    prompt = core.manual_prompt(body)
+    assert ('private detail' in prompt) == (profile != 'economy')
+    assert ('unrelated question' in prompt) == (profile != 'economy')
+    assert 'selected block' in prompt and f'at most {limit} candidate' in prompt
+    assert teaching.PROFILES[profile][2] == limit
+    rows = [dict(approach='a',replacement=str(i),check='ok') for i in range(limit+1)]
+    reply = json.dumps({'candidates':rows[:-1]})
+    assert core.validate('revise',core.parse_paste('```json\n'+reply+'\n```'),limit)==rows[:-1]
+    try:core.validate('revise',{'candidates':rows},limit)
+    except ValueError:pass
+    else:raise AssertionError('Candidate limit bypassed')
+assert core.preference(models+[('Mini','example-mini')],'generate',{},'economy')==('example-mini',None)
+assert core.preference(models,'revise',{},'quality')==(core.ASTRA,'medium')
+assert core.preference(models[:1],'generate',{},'quality')==('other',None)
+assert len(teaching.guidance('generate','auto','economy'))<len(teaching.guidance('generate','auto','balanced'))
+assert '£100' in teaching.guidance('generate','explain','economy')
+assert core.validate('generate',core.parse_paste(json.dumps({'cards':[minimal]})),1)==[minimal]
+try:core.parse_paste('incomplete')
+except ValueError:pass
+else:raise AssertionError('Invalid reply accepted')
+print('Manual transfer, privacy boundaries and usage profiles passed')
