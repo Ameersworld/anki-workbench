@@ -1,20 +1,18 @@
 # Anki Workbench
 
-**Build Anki cards you can reason from. Fix the ones you keep getting wrong.**
+The first time you study a card, you might need someone to walk you through the whole answer. By the fiftieth review, you might only need six words of it.
 
-You can remember a formula for months and still miss the moment to use it. What would you have to notice in a real problem to know that formula applies? That’s often the question worth putting on the front of the card.
+Anki Workbench is an Anki Desktop add-on for writing cards that work at both stages. Give it a passage from your notes and tell it what you’d like to be able to do with it. Here’s what that can look like.
 
-Anki Workbench helps you turn what you’re studying into a small set of questions worth coming back to. Give it your material and tell it what you want to be able to do. It can draft a case that makes you choose an approach, show you how to work through it, and give you a short answer you can check at a glance.
+## From a line in your notes to a question worth practising
 
-**Your reviews tell you where the card needs work.** Maybe the wording gives away the answer. Maybe the explanation jumps from the one step you understand to the one you don’t. While reviewing in Anki, highlight the passage, say what’s missing and compare replacements. Everything outside your selection stays exactly as you wrote it.
+Suppose your notes say *“Successive percentage changes are multiplicative.”* You could put a blank over the last word. You’d probably get pretty good at remembering *multiplicative*. Would you still be tempted by a shop’s claim that two price changes cancel each other out?
 
-**0.4.1 preview** for Anki Desktop (Qt6). Draft cards on any subject or repair one passage in a note you already study. Try a disposable profile first. Live Anki and ChatGPT Go testing are still pending.
-
-## What a review looks like
+Here’s a card you could practise instead.
 
 **Front** · A £100 item goes up by 20%, then down by 20%. Why doesn’t the price return to £100?
 
-**Essence** · It ends at £96. The second 20% applies to a larger amount.
+**Essence** · £96. The discount applies to £120.
 
 <details>
 <summary>Worked walkthrough</summary>
@@ -23,7 +21,21 @@ The price went up by £20, so to get back to £100 you’d have to take £20 off
 
 </details>
 
-On the first few reviews, open the walkthrough and follow the numbers. Once you can reconstruct the reasoning, the essence lets you grade your answer quickly. If you forget why it works, the explanation is still there. **You control the fold.** The add-on does not track maturity, rewrite cards as they age or change Anki’s scheduling.
+Early on, you might open the walkthrough every time. Eventually, seeing “the discount applies to £120” is enough to check your reasoning. You can get on with your reviews without cutting the explanation you’ll want back if you draw a blank in six months.
+
+Now suppose a town’s population falls by 20%. How much does it have to grow to get back to where it started?
+
+If your first thought is *“Hang on, 20% of what?”*, you’ve taken something useful from the shop example into a problem you haven’t seen before.
+
+## When you know exactly where a card loses you
+
+Say the answer to that second question is just *“25%, because the base has changed.”* You know the base changed. Where did 25% come from?
+
+During review, select *“because the base has changed”* and ask Workbench to show the missing calculation in people. You can compare suggestions and keep the one that makes it click.
+
+> 25%, because if the town started with 100 people, it now has 80. It needs 20 people back. Those 20 are a quarter of the 80 who live there now.
+
+The next time the card comes up, the step you used to look up is right there. The rest of the card stays as you wrote it.
 
 ## What else gets in the way of learning?
 
@@ -76,6 +88,8 @@ The add-on loads its own Markdown skills. In Balanced and Maximum quality, Autom
 The internal package ID is retained so earlier installations update in place. Personal preferences in other chats are never assumed.
 
 ## Build and test
+
+**0.4.1 preview** for Anki Desktop (Qt6). Draft cards on any subject or repair one passage in a note you already study. Try a disposable profile first. Live Anki and ChatGPT Go testing are still pending. You choose when to open a walkthrough. Workbench leaves scheduling to Anki.
 
 From the project root, use Python 3.10 or later. The build needs only the standard library.
 
