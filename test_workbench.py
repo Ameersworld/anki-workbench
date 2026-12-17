@@ -162,15 +162,18 @@ for profile in teaching.PROFILES:
   assert core.preference([],mode,{},profile)==(None,None)
   assert json.loads(core.payload(mode,core.ASTRA,{}))['reasoning']=={'effort':'low'}
 
-assert core.supported_models(models)==[("GPT-6.3 Astra Light","gpt-6.3-astra")]
-assert core.supported_models([("Other","gpt-6.3-astra-pro")])==[]
+assert core.picker_models(models)==[models[0],("GPT-6.3 Astra Light","gpt-6.3-astra")]
+assert json.loads(core.payload("generate","other",{}))["model"]=="other"
+for slug in ("gpt-6-astra","gpt-6.1-astra","gpt-6.2-astra","future-mini"):
+ assert core.preference([("Other",slug)],"generate",{"model":slug})==(None,None)
+ assert core.preference([("Other",slug),("Mini","gpt-5-mini")],"generate",{})==("gpt-5-mini",None)
 for mode in ("generate","revise"):
  for profile in teaching.PROFILES:
   body=json.loads(core.payload(mode,core.ASTRA,{},profile=profile))
   assert (body["model"],body["reasoning"])==("gpt-6.3-astra",{"effort":"low"})
-  for slug,effort in [(core.ASTRA,e) for e in ("medium","high","xhigh","max","auto")]+[("gpt-6.3-astra-pro",None),("future-mini",None)]:
+  for slug,effort in [(core.ASTRA,e) for e in ("medium","high","xhigh","max","auto")]:
    try:core.payload(mode,slug,{},effort,profile)
    except ValueError:pass
    else:raise AssertionError((slug,effort))
 assert core.manual_prompt(core.payload("generate",None,{}))
-print("GPT-6.3 Astra Light ceiling and mini allowlist passed")
+print("GPT-6.3 Astra Light automatic selection and mini fallback passed")

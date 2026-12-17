@@ -114,8 +114,8 @@ def run(mode,manual=False):
   add(QPushButton('Manage usage')).clicked.connect(usage)
  modelbox=add(QComboBox())
  if active:
-  if not core.supported_models(active.models):modelbox.addItem("No supported model available",None)
-  for name,slug in core.supported_models(active.models):
+  modelbox.addItem("Choose a model manually…",None)
+  for name,slug in core.picker_models(active.models):
    modelbox.addItem(name,slug)
  else:modelbox.hide()
  def load_profile(*args):
@@ -164,7 +164,7 @@ def run(mode,manual=False):
    amount=int(count.currentText())
    context.update(count=amount,goal=goal.currentData(),source=extras[0].toPlainText(),example=extras[1].toPlainText())
   model=modelbox.currentData()
-  if not manual and not model:return showInfo('Select GPT-6.3 Astra Light or a supported mini. If none appear, check your ChatGPT plan access.')
+  if not manual and not model:return showInfo('No preferred model available. Choose a model from your account before sending.')
   effort='low' if model==core.ASTRA else None
   body=core.payload(mode,model,context,effort,profile)
   def receive(get_result):
