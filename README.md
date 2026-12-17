@@ -144,10 +144,10 @@ Suppose you’re studying **averages**. Which goal you choose depends on what yo
 
 | Goal | What you want to practise | Example request |
 |---|---|---|
-| Recall or produce | Remember a definition | What does *median* mean? |
-| Explain or distinguish | Explain why two measures behave differently | If the most expensive house on a street doubles in price, why does the mean rise while the median stays the same? |
-| Solve, build or perform | Work through a calculation | Five homes sold for £180k, £210k, £200k, £190k and £720k. Show me how to calculate the mean and median. |
-| Interpret or evaluate | Judge whether a claim is fair | An estate agent says a typical home here costs £300k. The mean is £300k, but four of the five homes sold for £210k or less. Is that a fair description? Why? |
+| Recall or produce | Remember a definition | “What does *median* mean?” |
+| Explain or distinguish | Explain why two measures behave differently | “If the most expensive house on a street doubles in price, why does the mean rise while the median stays the same?” |
+| Solve, build or perform | Work through a calculation | “Five homes sold for £180k, £210k, £200k, £190k and £720k. Show me how to calculate the mean and median.” |
+| Interpret or evaluate | Judge whether a claim is fair | “An estate agent says a typical home here costs £300k. The mean is £300k, but four of the five homes sold for £210k or less. Is that a fair description? Why?” |
 
 The add-on loads its own Markdown skills. In Balanced and Maximum quality, Automatic includes the four short guides so the model can select an approach. A selected goal loads just its own guide alongside the authoring workflow. Revising a passage loads only the revision skill. Each direct action uses a single inference request. There is no additional planning or grading call. The model can flag missing source material. A local check rejects an exact repeat of the essence as a walkthrough. Neither mechanism guarantees accuracy.
 
