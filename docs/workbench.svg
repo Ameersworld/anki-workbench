@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="242" viewBox="0 0 1080 242" role="img" aria-labelledby="title">
+<title id="title">Anki Workbench — Anki Desktop add-on</title>
+<defs>
+ <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.35" fill="#535576"/></pattern>
+ <linearGradient id="ink"><stop stop-color="#161729"/><stop offset="1" stop-color="#28274a"/></linearGradient>
+</defs>
+<rect width="1080" height="242" rx="22" fill="url(#ink)"/>
+<rect x="638" y="13" width="424" height="216" rx="16" fill="url(#dots)"/>
+<g font-family="Arial, Helvetica, sans-serif" font-weight="bold">
+ <text x="55" y="72" font-size="15" letter-spacing="4" fill="#93ebce">ANKI DESKTOP ADD-ON</text>
+ <text x="50" y="157" font-size="72" letter-spacing="-3" fill="#fafaff">Anki <tspan fill="#c1b5ff">Workbench</tspan></text>
+</g>
+<g stroke="#18192d" stroke-width="4">
+ <rect x="722" y="47" width="190" height="130" rx="15" fill="#ad98ff" transform="rotate(-15 817 112)"/>
+ <rect x="756" y="53" width="190" height="130" rx="15" fill="#89e8c9" transform="rotate(-4 851 118)"/>
+ <g transform="rotate(10 884 130)">
+ <rect x="789" y="65" width="190" height="130" rx="15" fill="#fcfaff"/>
+ <path d="M809 92h66M809 113h127M809 128h96" stroke-linecap="round" stroke-width="7" stroke="#383655"/>
+ <path d="M809 162h67" stroke="#baaaff" stroke-width="15" stroke-linecap="round"/>
+ <path d="M925 157l9 9 20-23" fill="none" stroke="#178771" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+ </g>
+</g>
+<path d="M972 21q2 24 24 26-22 2-24 26-2-24-24-26 22-2 24-26" fill="#ffda96"/>
+</svg>

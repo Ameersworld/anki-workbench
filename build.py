@@ -11,6 +11,6 @@ if __name__ == "__main__":
     with ZipFile(target, "w", ZIP_DEFLATED) as out:
         for name in public:
             out.write(root / "addon" / name, name)
-        for name in ("README.md", "LICENSE"):
+        for name in ("README.md", "LICENSE", "docs/workbench.svg", "EVALUATION.md"):
             out.write(root / name, name)
     print(target.name)
