@@ -38,7 +38,11 @@ The percentage is identical, but the amount to which it applies has changed.
 
 A town’s population falls by 20%. How much does it have to grow to get back to where it started?
 
-The useful question from the shop is **“20% of what?”** Start with 100 people. After the drop, 80 remain. Getting back to 100 takes another 20 people, a quarter of the 80 who live there now. That’s **25% growth**.
+Suppose the town has 100 residents. A 20% decrease brings the population down to 80.
+
+To return to 100, the town needs 20 more residents. We measure that increase against the current population of 80, so the required growth is **20 ÷ 80 = 25%**.
+
+The same 20 people represent 20% of the original population and 25% of the smaller one.
 
 </details>
 
