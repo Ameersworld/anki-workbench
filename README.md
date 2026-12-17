@@ -10,7 +10,7 @@
   <a href="#privacy">Privacy</a>
 </p>
 
-The first time you study a card, you might need someone to walk you through the whole answer. By the fiftieth review, **you might only need six words of it.**
+The first time you study a card, you might need someone to walk you through the whole answer. By the fourth review, **you might only need six words of it.**
 
 Workbench helps you turn your notes into practice questions with a short answer and a worked explanation you can open whenever you need it.
 
