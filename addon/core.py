@@ -79,6 +79,11 @@ ASTRA = "gpt-6.3-astra"
 MINIS = ("gpt-5.4-mini", "gpt-5-mini", "gpt-4.1-mini")
 
 
+def supported_models(models):
+    return [("GPT-6.3 Astra Light" if slug == ASTRA else name, slug)
+            for name, slug in models if slug in (ASTRA,) + MINIS]
+
+
 def preference(models, mode, saved, profile="balanced"):
     available = {slug for _, slug in models}
     order = MINIS + (ASTRA,) if profile == "economy" else (ASTRA,) + MINIS
@@ -89,12 +94,15 @@ def preference(models, mode, saved, profile="balanced"):
 
 
 def payload(mode, model, context, effort=None, profile="balanced"):
+    # Manual prompt preparation has no model and makes no network request.
+    if model is not None and model not in (ASTRA,) + MINIS:
+        raise ValueError("Model outside the GPT-6.3 Astra Light and mini selection")
     data = dict(model=model, store=False, stream=True,
                 instructions=teaching.guidance(mode, context.get("goal", "auto"), profile),
                 input=[dict(role="user", content=json.dumps(context, ensure_ascii=False))])
     if model == ASTRA:
         if effort not in (None, "low"):
-            raise ValueError("Astra is limited to low reasoning")
+            raise ValueError("Only GPT-6.3 Astra Light is supported for Astra requests")
         effort = "low"
     if effort:
         if model != ASTRA:

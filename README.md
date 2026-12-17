@@ -121,15 +121,17 @@ Profiles change the amount of work requested while keeping the same core teachin
 
 | Profile | Default drafts | Maximum edit candidates | Revision context | Preferred direct model |
 |---|---:|---:|---|---|
-| Economy | 1 | 1 | Selected text and its block | Listed mini first, then Astra low |
-| Balanced | 3 | 3 | Whole note | Astra low, then a listed mini |
-| Maximum quality | 3 | 5 | Whole note and an extra self-review instruction | Astra low, then a listed mini |
+| Economy | 1 | 1 | Selected text and its block | Listed mini first, then GPT-6.3 Astra Light |
+| Balanced | 3 | 3 | Whole note | GPT-6.3 Astra Light, then a listed mini |
+| Maximum quality | 3 | 5 | Whole note and an extra self-review instruction | GPT-6.3 Astra Light, then a listed mini |
 
 Choose 1–4 drafts in any profile. Economy skips the four illustrative guides on Automatic and keeps any source or style example you provide. Select a specific goal to include its guide. Maximum quality asks for an additional check within the same response. Exact edits can return just one candidate. The profiles are preferences, with no guarantee of lower cost or better results.
 
-All profiles cap Astra at low reasoning, including previously saved higher settings. This is the closest setting Workbench targets for Light. Exact equivalence to the ChatGPT interface is unverified. The mini fallback order is GPT-5.4 mini, GPT-5 mini, then GPT-4.1 mini, subject to account availability. These are preferences, not benchmark results.
+**GPT-6.3 Astra Light is the ceiling for every direct request.** Maximum quality adds a self-review step within the same response. It never increases reasoning effort, even if an older preference asked for more.
 
-Workbench remembers a supported choice per registration, profile and task. Other models require an explicit selection each time. If no preferred model appears, Workbench waits for your choice. Manual mode remembers its profile separately. No automatic retries or paid API fallback.
+Workbench sends `gpt-6.3-astra` with `reasoning.effort` set to `low`. OpenAI’s [model selection guide](https://developers.openai.com/api/docs/guides/model-selection) uses Light in the picker for Low recommendations.
+
+The only other choices are GPT-5.4 mini, GPT-5 mini and GPT-4.1 mini, in that order of preference. Workbench remembers supported choices per registration, profile and task. If none of these models or GPT-6.3 Astra Light are available, direct drafting and revision stop. There are no automatic retries or paid API fallback. In manual mode you control the model in ChatGPT.
 
 </details>
 

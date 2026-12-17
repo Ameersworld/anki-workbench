@@ -19,7 +19,7 @@ a,b=core.span(raw,core.blocks(raw)[0],'x > y')
 assert raw[a:b]=='x &gt; y'
 r={k:'one' for k in core.keys};r['walkthrough']='A second step';r['solution']='echo "a"\n\tfoo'
 assert len(core.export(core.validate('generate',{'cards':[r]},1)).splitlines()[-1].split('\t'))==3
-assert json.loads(core.payload('revise','model',{}))['store']==False
+assert json.loads(core.payload('revise',core.MINIS[0],{}))['store']==False
 for fn in [lambda:core.span('foo foo',(0,7,'foo foo'),'foo'),lambda:core.validate('generate',{'cards':[r,r]},2),lambda:core.validate('revise',{'candidates':[{}]},3)]:
  try:fn()
  except ValueError:continue
@@ -91,7 +91,7 @@ for goal, task in [
     ("auto", "Learn musical intervals"),
 ]:
     ctx = dict(request=task, count=1, goal=goal, source="EXCERPT", example="STYLE")
-    body = json.loads(core.payload("generate", "test-model", ctx))
+    body = json.loads(core.payload("generate",core.MINIS[0], ctx))
     instructions = body["instructions"]
     assert json.loads(body["input"][0]["content"]) == ctx
     assert "EXCERPT" not in instructions and "STYLE" not in instructions
@@ -117,11 +117,11 @@ assert core.preference(models,'revise',{}) == (core.ASTRA,'low')
 assert core.preference(models[:1],'generate',{'model':core.ASTRA,'effort':'low'}) == (None,None)
 assert core.preference(models,'generate',{'model':'other','effort':'high'}) == (core.ASTRA,'low')
 assert json.loads(core.payload('generate',core.ASTRA,{},'low'))['reasoning']=={'effort':'low'}
-assert 'reasoning' not in json.loads(core.payload('revise','other',{}))
+assert 'reasoning' not in json.loads(core.payload('revise',core.MINIS[0],{}))
 minimal=dict(r,check='',followup='',answer='')
 assert core.export(core.validate('generate',{'cards':[minimal]},1)).count('<details>')==1
 for invalid in [lambda:core.payload('generate',core.ASTRA,{},'medium'),
-                lambda:core.payload('generate','other',{},'low'),
+                lambda:core.payload('generate',core.MINIS[0],{},'low'),
                 lambda:core.validate('generate',{'cards':[dict(minimal,followup='Why?')]},1),
                 lambda:core.validate('revise',{'candidates':[dict(approach='x',replacement='y',check='')]},3)]:
     try:invalid()
@@ -132,7 +132,7 @@ print('Model preference, reasoning and optional folds passed')
 snapshot = {"Front":"unrelated question", "Back":"selected block<br>private detail"}
 for profile, limit in [('economy', 1), ('balanced', 3), ('quality', 5)]:
     context = core.revision_context('clarify','Back','selected','selected block',snapshot,profile)
-    body = core.payload('revise','example',context,profile=profile)
+    body = core.payload('revise',core.MINIS[0],context,profile=profile)
     prompt = core.manual_prompt(body)
     assert ('private detail' in prompt) == (profile != 'economy')
     assert ('unrelated question' in prompt) == (profile != 'economy')
@@ -161,3 +161,16 @@ for profile in teaching.PROFILES:
   assert core.preference([('Unknown','future-mini'),('Mini','gpt-5-mini')],mode,{},profile)==('gpt-5-mini',None)
   assert core.preference([],mode,{},profile)==(None,None)
   assert json.loads(core.payload(mode,core.ASTRA,{}))['reasoning']=={'effort':'low'}
+
+assert core.supported_models(models)==[("GPT-6.3 Astra Light","gpt-6.3-astra")]
+assert core.supported_models([("Other","gpt-6.3-astra-pro")])==[]
+for mode in ("generate","revise"):
+ for profile in teaching.PROFILES:
+  body=json.loads(core.payload(mode,core.ASTRA,{},profile=profile))
+  assert (body["model"],body["reasoning"])==("gpt-6.3-astra",{"effort":"low"})
+  for slug,effort in [(core.ASTRA,e) for e in ("medium","high","xhigh","max","auto")]+[("gpt-6.3-astra-pro",None),("future-mini",None)]:
+   try:core.payload(mode,slug,{},effort,profile)
+   except ValueError:pass
+   else:raise AssertionError((slug,effort))
+assert core.manual_prompt(core.payload("generate",None,{}))
+print("GPT-6.3 Astra Light ceiling and mini allowlist passed")
