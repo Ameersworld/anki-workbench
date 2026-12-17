@@ -48,7 +48,12 @@ def validate(mode,obj,count):
  seen=set()
  for r in rows:
   fields=keys if mode=='generate' else ['approach','replacement','check']
-  if not isinstance(r,dict) or set(r)!=set(fields) or any(not isinstance(r[k],str) or (not r[k].strip() and k not in ('evidence','solution')) for k in fields):raise ValueError('Incomplete response. Nothing changed.')
+  optional = {'evidence','solution','check','followup','answer'} if mode=='generate' else set()
+  if not isinstance(r,dict) or set(r)!=set(fields) or any(
+      not isinstance(r[k],str) or (not r[k].strip() and k not in optional) for k in fields):
+   raise ValueError('Incomplete response. Nothing changed.')
+  if mode=='generate' and bool(r['followup'].strip()) != bool(r['answer'].strip()):
+   raise ValueError('A follow-up needs both a question and an answer.')
   ident=r.get('front',r.get('replacement')).strip().casefold()
   if ident in seen:raise ValueError('Duplicate result. Nothing changed.')
   if mode=='generate' and r['essence'].strip().casefold()==r['walkthrough'].strip().casefold():
@@ -64,8 +69,32 @@ def export(rows):
   f='<div style="text-align:left">'+fmt(r['front'])+code(r['evidence'])+'</div>'
   b='<div style="text-align:left"><b>Essence</b><p>'+fmt(r['essence'])+'</p>'+code(r['solution'])
   for h,t in [('Worked walkthrough',r['walkthrough']),('Self-check',r['check']),(r['followup'],r['answer'])]:
+   if not t.strip():continue
    b+='<details><summary>'+fmt(h)+'</summary><p>'+fmt(t)+'</p></details>'
   lines.append('\t'.join([f,b+'</div>','pattern::'+r['pattern']]))
  return '\n'.join(lines)+'\n'
-def payload(mode,model,context):
- return json.dumps(dict(model=model,store=False,instructions=teaching.instructions(mode,context.get('goal','auto')),stream=True,input=[dict(role='user',content=json.dumps(context,ensure_ascii=False))]),ensure_ascii=False,indent=2)
+
+ASTRA = "gpt-6.3-astra"
+EFFORTS = ("low", "medium", "high", "xhigh", "max")
+
+
+def preference(models, mode, saved):
+    available = [slug for _, slug in models]
+    selected = saved.get("model")
+    if selected in available:
+        effort = saved.get("effort")
+        return selected, effort if selected == ASTRA and effort in EFFORTS else None
+    if mode == "generate" and ASTRA in available:
+        return ASTRA, "low"
+    return available[0], None
+
+
+def payload(mode, model, context, effort=None):
+    data = dict(model=model, store=False, stream=True,
+                instructions=teaching.instructions(mode, context.get("goal", "auto")),
+                input=[dict(role="user", content=json.dumps(context, ensure_ascii=False))])
+    if effort:
+        if model != ASTRA or effort not in EFFORTS:
+            raise ValueError("Unsupported reasoning setting")
+        data["reasoning"] = {"effort": effort}
+    return json.dumps(data, ensure_ascii=False, indent=2)

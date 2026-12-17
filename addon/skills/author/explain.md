@@ -1,2 +1,3 @@
-Explain or distinguish. Pair two observations that a tempting misconception would treat alike. Name the relevant relationship and use the next observation to test the explanation.
-Example. A café raises a £10 price by 20%, then cuts the new price by 20%. Why is it now £9.60? Essence names the changed base. The increase is £2 but the cut is £2.40. Show how £12 becomes the second base, then ask what happens if both changes use the original £10. The answer returns to £10. Preserve the causal link even in a short grading key.
+Example of explaining a changed base
+
+Suppose an item costs £100. A 20% increase takes it to £120. A subsequent 20% decrease removes £24, leaving £96. The percentage is identical, but the amount to which it applies has changed.

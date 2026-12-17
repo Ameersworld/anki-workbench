@@ -104,6 +104,19 @@ def run(mode):
  add(QPushButton('Manage usage')).clicked.connect(usage)
  modelbox=add(QComboBox())
  for name,slug in active.models:modelbox.addItem(name,slug)
+ pref_key=active.account["client"] + "/" + mode
+ saved=(mw.addonManager.getConfig(__name__) or {}).get("choices",{}).get(pref_key,{})
+ selected,initial=core.preference(active.models,mode,saved)
+ modelbox.setCurrentIndex(modelbox.findData(selected))
+ effortbox=add(QComboBox())
+ effortbox.addItem("Reasoning • model default",None)
+ for level in core.EFFORTS:effortbox.addItem("Reasoning • "+level,level)
+ def refresh_effort(*args):
+  effortbox.setCurrentIndex(0)
+  effortbox.setEnabled(modelbox.currentData()==core.ASTRA)
+ modelbox.currentIndexChanged.connect(refresh_effort)
+ refresh_effort()
+ if initial:effortbox.setCurrentIndex(effortbox.findData(initial))
  send=add(QPushButton('Preview exact request…'))
  results=add(QComboBox());preview=area('',True)
  apply=add(QPushButton('Confirm selected edit…' if revision else 'Save this batch as Anki TXT…'));apply.setEnabled(False)
@@ -117,6 +130,7 @@ def run(mode):
    preview.setPlainText('BEFORE\n'+state['before']+'\n\nAFTER\n'+r['replacement']+'\n\nCHECK\n'+r['check'])
   else:preview.setPlainText('\n\n'.join(k.upper()+'\n'+r[k] for k in core.keys if r[k]))
  results.currentIndexChanged.connect(display)
+ effortbox.currentIndexChanged.connect(invalidate)
  prompt.textChanged.connect(invalidate);modelbox.currentIndexChanged.connect(invalidate)
  (choose if revision else count).currentIndexChanged.connect(invalidate)
  if not revision:
@@ -137,19 +151,25 @@ def run(mode):
   else:
    amount=int(count.currentText())
    context.update(count=amount,goal=goal.currentData(),source=extras[0].toPlainText(),example=extras[1].toPlainText())
-  model=modelbox.currentData();body=core.payload(mode,model,context)
+  model=modelbox.currentData();effort=effortbox.currentData()
+  body=core.payload(mode,model,context,effort)
   confirm=QDialog(d);confirm.setWindowTitle('Review outgoing content • OpenAI');confirm.resize(720,530)
   layout=QVBoxLayout(confirm);view=QPlainTextEdit();view.setReadOnly(True);view.setPlainText(body);layout.addWidget(view)
   go=QPushButton('Send once using ChatGPT plan');go.clicked.connect(confirm.accept);layout.addWidget(go)
   if not confirm.exec():return
   controls=[send,prompt,modelbox,choose if revision else count]+extras
+  effortbox.setEnabled(False)
   for w in controls:w.setEnabled(False)
   preview.setPlainText('Waiting for response…')
   def done(future):
    if not d.isVisible():return
+   effortbox.setEnabled(model==core.ASTRA)
    for w in controls:w.setEnabled(True)
    try:
     rows=core.validate(mode,future.result(),amount)
+    cfg=mw.addonManager.getConfig(__name__) or {}
+    cfg.setdefault('choices',{})[pref_key]=dict(model=model,effort=effort)
+    mw.addonManager.writeConfig(__name__,cfg)
     state['rows']=rows
     for idx,r in enumerate(rows):results.addItem(str(idx+1)+'   '+(r['approach'] if revision else r['front'][:84]))
     apply.setEnabled(True)

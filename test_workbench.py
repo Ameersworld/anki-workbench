@@ -110,3 +110,20 @@ for data in ({"cards":[dict(r,walkthrough=r["essence"])]}, {"needs_context":"Ple
         continue
     raise AssertionError("Rejected output was accepted")
 print("Skill routing, source separation, export and quality checks passed")
+
+models = [('Other','other'), ('Astra',core.ASTRA)]
+assert core.preference(models,'generate',{}) == (core.ASTRA,'low')
+assert core.preference(models,'revise',{}) == ('other',None)
+assert core.preference(models[:1],'generate',{'model':core.ASTRA,'effort':'low'}) == ('other',None)
+assert core.preference(models,'generate',{'model':'other','effort':'high'}) == ('other',None)
+assert json.loads(core.payload('generate',core.ASTRA,{},'low'))['reasoning']=={'effort':'low'}
+assert 'reasoning' not in json.loads(core.payload('revise','other',{}))
+minimal=dict(r,check='',followup='',answer='')
+assert core.export(core.validate('generate',{'cards':[minimal]},1)).count('<details>')==1
+for invalid in [lambda:core.payload('generate','other',{},'low'),
+                lambda:core.validate('generate',{'cards':[dict(minimal,followup='Why?')]},1),
+                lambda:core.validate('revise',{'candidates':[dict(approach='x',replacement='y',check='')]},3)]:
+    try:invalid()
+    except ValueError:continue
+    raise AssertionError('Invalid request or result accepted')
+print('Model preference, reasoning and optional folds passed')

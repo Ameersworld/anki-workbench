@@ -6,8 +6,12 @@ An experimental Anki Desktop add-on for drafting worked flashcards and revising 
 
 ## Two ways to use it
 
-* **Draft cards** generates one to four cards from a learning objective. Each card has a short answer, a folded explanation, a self-check and a follow-up that changes one condition. Preview the batch and save an Anki-compatible text file.
+* **Draft cards** generates one to four cards from a learning objective. Each card has a short answer, a folded explanation, and optional exercises or follow-ups. Preview the batch and save an Anki-compatible text file.
 * **Revise current note** lets you select a passage in the add-on editor and compare up to three rewrites. The add-on inserts the chosen plain text into the selected range after checking the original note for intervening edits.
+
+## Model choices
+
+Drafting preselects GPT-6.3 Astra with low reasoning when its exact model ID is listed. Low is an API setting. Equivalence to the ChatGPT Light preset has not been verified. Otherwise the first visible model is selected with its default reasoning. Revision starts with the first visible model too. Choose a different available model before sending. Workbench remembers successful choices separately for drafts and edits per account registration. Fixed reasoning levels are offered only for Astra. If a request fails, try the model default. No automatic retries or paid API fallback.
 
 ## How the teaching skills work
 
@@ -44,7 +48,7 @@ These checks use synthetic notes, temporary signing keys, a loopback callback an
 ## Install and try it
 1. In Anki Desktop open Tools → Add-ons → Install from file, choose the .ankiaddon and restart. Use a disposable profile with a copy of an ordinary Basic note for testing.
 2. Open Tools → Workbench • ChatGPT account → Continue with ChatGPT. Approve the requested plan permission in the system browser. Return to Anki within three minutes. A local callback listens on 127.0.0.1 during sign-in. Local firewall policy may block it.
-3. In Tools → Workbench • Draft cards check that the model list appears. Choose one card. Enter “Teach a beginner why doubling both sides of a square quadruples its area.” Preview the outgoing request, then send. Expect a question, essence, walkthrough, check and follow-up. Saving exports all drafts. Import the TXT file as Basic with HTML, tab separator, Front / Back / Tags, choosing the deck and reviewing duplicate options.
+3. In Tools → Workbench • Draft cards check that the model list appears. Choose one card. Enter “Teach a beginner why doubling both sides of a square quadruples its area.” Preview the outgoing request, then send. Expect a question, essence and walkthrough. Checks and follow-ups are optional. Saving exports all drafts. Import the TXT file as Basic with HTML, tab separator, Front / Back / Tags, choosing the deck and reviewing duplicate options.
 4. During review reveal the answer. Tools → Workbench • Revise current note. Select a text block. Highlight a unique phrase within it or leave unselected for the whole displayed block. Try “Explain this phrase in simpler words without changing its meaning.” Review the outgoing content and compare the choices. Cancel to discard or confirm a replacement. Inspect the note afterwards. Only the selected range should change. A shared field affects all sibling cards.
 5. Use the account menu to sign out before switching accounts. Manage usage opens ChatGPT settings. If sign-in fails check plan eligibility, permissions, network and browser. For support report the stage and error only. Never share callback URLs, tokens or sensitive notes.
 

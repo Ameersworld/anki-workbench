@@ -1,2 +1,5 @@
-Recall or produce. Choose the direction deliberately. For vocabulary give register, speaker and context sufficient to resolve ambiguity. For verbatim recall use only a supplied exact text. Preserve punctuation and line breaks if requested. For sequences ask for a meaningful chunk with a clear starting cue.
-Example of a useful distinction. A Spanish learner can recognise “tengo hambre” but needs to say it. Front asks for the ordinary Spanish expression for “I am hungry” using tener. Essence gives “Tengo hambre.” The fold explains that tengo already marks the speaker and that Spanish expresses this as having hunger. Check asks for “We are hungry” and supplies “Tenemos hambre.” If the learner needs exact recitation instead, vary the starting cue while keeping the answer fixed.
+Example of production practice
+
+Front — How would you say “I'm hungry” in everyday Spanish using tener?
+Essence — Tengo hambre.
+Walkthrough — In Spanish you express hunger as something you have. Tengo already tells us who is speaking, so you can leave out yo. Change the speaker to “we” and the verb changes with it. Tenemos hambre.

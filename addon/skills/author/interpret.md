@@ -1,2 +1,3 @@
-Interpret or evaluate. Separate observation from inference. State what counts as a defensible answer without presenting one plausible interpretation as mandatory. Use a quoted detail or concrete data point. Ask what evidence would change the conclusion.
-Illustrative invented text. “I folded his letter and set another place at the table.” A case might ask which detail supports an expectation of company. The extra place is evidence of preparation. The letter alone gives no date and the guest's identity remains uncertain. A follow-up could ask how “as I had every night for ten years” changes the reading. Habit or longing now becomes more plausible. Do not attribute invented lines to a real writer.
+Example of a defensible reading of an invented line
+
+“I folded his letter and set another place at the table.” The extra place suggests the speaker expects company. The letter makes its writer a plausible guest, but we never learn what he wrote. The speaker could just as easily be preparing for someone else.
