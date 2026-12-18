@@ -1,50 +1,38 @@
 <h1 align="center"><img src="docs/workbench.svg" width="100%" alt="Anki Workbench · Anki Desktop add-on"></h1>
 
 <p align="center">
-  <strong>0.4.1 preview</strong> &nbsp; · &nbsp; Anki Desktop (Qt6) &nbsp; · &nbsp; <a href="LICENSE">AGPL-3.0</a>
-</p>
-<p align="center">
-  <a href="#edit-a-passage">Edit a passage</a> &nbsp; / &nbsp;
-  <a href="#try-a-card">Try a card</a> &nbsp; / &nbsp;
-  <a href="#install">Install</a> &nbsp; / &nbsp;
-  <a href="#guides">Guides</a> &nbsp; / &nbsp;
+  <strong>v0.4.1 preview</strong> &nbsp; · &nbsp;
+  <a href="#install">Install</a> &nbsp; · &nbsp;
+  <a href="#guides">Guides</a> &nbsp; · &nbsp;
   <a href="#privacy">Privacy</a>
 </p>
 
-Sometimes you know exactly where a card loses you. The answer makes sense until you reach one sentence, and every time the card comes up you have to work out what the author meant.
-
-With Anki Workbench, you can **highlight that sentence, explain what’s missing and compare rewrites** while you review. You can also draft new cards with a short answer and a worked explanation that folds away.
-
 ## Edit a passage
 
-Suppose you’re studying the line *“The clock on the wall swallowed another minute of his life.”* Your card explains *swallowed* beautifully, then ends with *“The word ‘another’ adds emphasis.”* Emphasis on what?
+Highlight the part of a card that keeps tripping you up. Tell Workbench what’s missing.
 
-1. Reveal the answer and open **Tools → Workbench • Revise current note**.
-2. Choose the text block containing the sentence. Highlight the final sentence.
-3. In **What should change?**, write *“Explain what ‘another’ tells us about how often this happens.”*
-4. Preview the request, send it and compare the suggestions. Here’s one possible edit.
+| Editing a walkthrough | Why does a £100 item end up £4 cheaper? |
+|:--|:--|
+| **Selected text** | “The base changed.” |
+| **Your annotation** | “Show me where the extra £4 came from.” |
+| **Suggested edit** | “A 20% rise adds £20. Taking 20% off £120 removes £24, leaving the price £4 lower.” |
 
-```diff
-- The word ‘another’ adds emphasis.
-+ ‘Another’ suggests the clock has swallowed minutes before and will keep doing so.
-```
-
-**Only the selected words can change.** Approve the replacement you like or cancel. The explanation of *swallowed* stays exactly as you wrote it.
+**You choose the replacement.** Everything outside your selection stays locked.
 
 <details>
-<summary><strong>What can I annotate? What stays locked?</strong></summary>
+<summary>How to annotate a passage during review</summary>
 
-You can target a question, a short answer or part of a walkthrough. Select a unique phrase within one text block, or leave the selection empty to revise that whole block. Your annotation guides this edit. It isn’t stored as a permanent comment.
+1. Reveal the answer and open **Tools → Workbench • Revise current note**.
+2. Select a text block and highlight a unique phrase. Leave it unselected to edit the entire block.
+3. Describe the change, preview the request and compare the suggestions. Approve one or cancel.
 
-The lock limits what Workbench can **change**. Balanced and Maximum quality can still send other fields as context. See [Privacy](#privacy). Changes to a shared note field appear on every card that uses it.
+Your instruction applies to this edit only. A shared field changes on every card that uses it. Locked text can still be sent as context. See [Privacy](#privacy).
 
 </details>
 
 ## Try a card
 
 The first time you study a card, you might need someone to walk you through the whole answer. By the fourth review, **you might only need six words of it.**
-
-Your notes say *“Successive percentage changes are multiplicative.”* What would that mean at the checkout?
 
 > **A £100 item goes up by 20%, then down by 20%. Why doesn’t the price return to £100?**
 >
@@ -76,6 +64,9 @@ The same 20 people represent 20% of the original population and 25% of the small
 
 ## Install
 
+<details>
+<summary><strong>Set up Anki Desktop and connect ChatGPT</strong></summary>
+
 > [!IMPORTANT]
 > This preview still needs live Anki and ChatGPT Go testing. Back up your collection and try it in a disposable profile with a Basic note.
 
@@ -84,10 +75,12 @@ The same 20 people represent 20% of the original population and 25% of the small
 3. **Connect ChatGPT** · Open **Tools → Workbench • ChatGPT account → Continue with ChatGPT**. Approve plan access in your browser and return to Anki within three minutes.
 4. **Draft your first card** · Open **Tools → Workbench • Draft cards**. Enter a topic, choose **Preview exact request**, then **Send once using ChatGPT plan**. Review the draft right in Anki.
 
+</details>
+
 ## Guides
 
 <details>
-<summary><strong>Draft cards, import them into Anki and revise a passage</strong></summary>
+<summary><strong>Draft, import and revise cards</strong></summary>
 
 **Direct drafting**
 
@@ -130,7 +123,7 @@ You can still compare edits and preview cards in Anki. ChatGPT’s normal usage 
 </details>
 
 <details>
-<summary><strong>Choose a profile · Economy, Balanced or Maximum quality</strong></summary>
+<summary><strong>Compare usage profiles</strong></summary>
 
 Profiles change the amount of work requested while keeping the same core teaching standard. Any account can select any profile. Direct mode starts on Balanced. Manual mode defaults to Economy.
 
@@ -151,7 +144,7 @@ Workbench remembers choices from this list per account registration, profile and
 </details>
 
 <details>
-<summary><strong>Choose what to practise · One topic, four practice goals</strong></summary>
+<summary><strong>Choose a learning goal</strong></summary>
 
 Type a topic and leave the goal on Automatic, or select a practice goal. The source box holds material to learn from. The example box shows how you like cards written. Both are optional. The request preview includes everything sent to the model.
 
@@ -172,7 +165,7 @@ The internal package ID is retained so earlier installations update in place. Pe
 
 ## Privacy
 
-**Check the request preview before sending.** Economy revisions include the selected passage and its surrounding text block. Balanced and Maximum quality include text from **every field** of the note. Manual transfer uses your system clipboard.
+**Preview before sending.** Economy shares the selected block. Balanced and Maximum quality share text from **all note fields**. Manual transfer uses your clipboard.
 
 <details>
 <summary><strong>Data, account permissions and usage limits</strong></summary>
@@ -192,7 +185,7 @@ This preview implements the public local app flow described at https://developer
 
 </details>
 
-## Development
+---
 
 <details>
 <summary><strong>Run the tests and contribute</strong></summary>
