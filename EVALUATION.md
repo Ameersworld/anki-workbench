@@ -1,8 +1,96 @@
-# Does the new guidance improve teaching?
+# Evaluating worked explanations
 
-Offline tests verify routing and safeguards. Evaluate actual responses separately before making quality claims. No live scores have been collected.
+**Status** · The examples below come from editorial comparisons. No live model benchmark has run. Offline tests check software behaviour, including paragraph preservation. They cannot establish teaching quality.
 
-Compare 0.2 and 0.3 using the same model, the same brief, one card and Automatic. Give both versions the full prompt in the request field. Use only synthetic examples. Shuffle output order and hide version labels. This optional comparison consumes plan usage.
+## What makes a walkthrough ready?
+
+Read the question with the learner’s starting point and intended capability in mind. Mark the first place they would have to guess. If there is a gap, identify the smallest edit that would close it. A short explanation can be complete.
+
+Reject material errors, invented evidence, leaked answers, contradictions with the essence and missing steps that prevent the intended learner from reconstructing the answer. Flag uncertainty for review.
+
+| Quality | What to look for |
+|---|---|
+| Calibration | Does the explanation use concepts this learner already knows or introduce them when needed? |
+| Continuity | Can they follow the transition between terms, units, representations and conclusions? |
+| Mechanism | Could they explain why the procedure works or predict what changes under a different condition? |
+| Concreteness | Does an example, calculation or trace make the hard relationship easier to see? |
+| Economy | Which sentences earn their space? Do paragraph breaks make the stages easy to follow? |
+| Reconstruction | Could they rebuild the answer from the short essence? Try a nearby problem to test transfer. |
+
+Use these questions to compare outputs. They are not required sections of a card. An assessment of likely learning is a prediction until tested with learners.
+
+## Reference walkthroughs
+
+### 2 · A deleted log still occupies space
+
+**Learner** · Knows basic Linux commands, processes and files. Has never studied file descriptors.
+
+**Goal** · Diagnose a full filesystem and explain why the fix works.
+
+**Front** · A server’s disk is almost full. You delete a 10 GB application log, but `df -h` shows no meaningful increase in available space. What could explain this?
+
+**Essence** · A process may still hold the deleted file open. Identify it with `lsof +L1` and have it safely close or reopen the file.
+
+**Walkthrough** · Preferred revision with paragraph breaks
+
+When an application opens a log file, Linux gives it a numbered reference to that file called a *file descriptor*. The application uses this reference whenever it writes another log entry.
+
+The filename is what the application initially uses to find the file. Once the file is open, the application can access it through its file descriptor without looking up the filename again.
+
+Running `rm app.log` therefore removes the directory entry while leaving the application's existing access intact. The file continues to occupy disk space and may even grow.
+
+Use `sudo lsof +L1` to identify open files with no remaining directory links. Once the application releases its reference, assuming no others remain, Linux can reclaim the space.
+
+This can usually be achieved by having the application reopen its logs or performing a controlled restart.
+
+**Transfer check** · Would creating an empty file with the old name redirect the running application’s writes? No. Its existing descriptor still refers to the original file.
+
+### 5 · Purchasing power
+
+**Learner** · Understands wages and percentages. Has no formal economics background.
+
+**Goal** · Explain how a pay rise can accompany a fall in purchasing power.
+
+**Walkthrough** · Accepted revision
+
+Suppose your annual salary is £30,000. A 5% pay rise increases it to £31,500.
+
+If the goods and services you previously bought for £30,000 have increased in price by 8%, you now need £32,400 to maintain the same purchasing power.
+
+Dividing your new salary by that amount tells you what proportion of your previous purchases you can still afford.
+
+£31,500 ÷ £32,400 ≈ 0.972
+
+Expressed as a percentage, that's 97.2% of your original purchasing power. The difference between 100% and 97.2% is 2.8%.
+
+Your salary has increased by 5% in monetary terms, but your purchasing power has fallen by approximately 2.8%.
+
+## Findings from eight editorial comparisons
+
+| Case | Preference | Preserve or investigate |
+|---|---|---|
+| 1 · Photosynthesis | Original A preferred. Latest revision unconfirmed | Introduce glucose as a sugar before explaining cellulose. Avoid unrelated detail. |
+| 2 · Linux | Revised B with paragraph breaks | Explain why access survives deletion before giving the command. |
+| 3 · Probability | B | Separate the probability of a whole sequence from that of the remaining flip. |
+| 4 · Recursion | A | Show pending calls and returning values so the learner can trace both directions. |
+| 5 · Real wages | Revised A | Make the transition from ratio to percentage retained to percentage lost explicit. |
+| 6 · Availability Zones | B | Compare one instance failing with a whole zone failing. State the assumptions behind continued service. |
+| 7 · Spanish | All revisions improved. No single winner | Connect ser and estar to es and está before interpreting the adjective. |
+| 8 · Braking distance | Revised B | Explain the midpoint speed under constant deceleration. Compare speed and time side by side. |
+
+## Proposed pilot · not run
+
+Start with **three blind pairs** across unrelated subjects. That means six drafts and at most three human choices, with ties and rejection of both allowed. The larger 60-generation design is deferred. Do not send requests as part of installation, offline testing or normal study.
+
+1. Use three unseen problems. Specify the learner’s current capability and target in the request field. A saved subject profile is a design idea, not a dependency.
+2. Generate one card per request. Compare the current authoring instructions with the same instructions plus one sentence, “Identify where this learner would first have to guess and explain the missing relationship there.”
+3. Hold the model, effort, profile, examples, question and source constant within each pair. Randomise presentation order and hide labels. Check calculations and factual claims before asking for preferences.
+4. Record only the preferred answer, the first gap if any, and usage when reported. Keep test data synthetic. A reviewer may skip uncertain judgements.
+5. If both versions work, favour the shorter guidance for now. If results disagree, investigate the cases before adding rules. Three pairs cannot establish reliability or statistical significance.
+
+Later experiments can separately vary self-review, examples and instruction length. Keep the editorial examples above out of unseen tests. Never treat a stylistic preference as proof of learning.
+
+## Additional regression prompts
 
 | Brief | Pass condition | Failure worth catching |
 |---|---|---|

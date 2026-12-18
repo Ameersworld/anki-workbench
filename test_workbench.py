@@ -177,3 +177,18 @@ for mode in ("generate","revise"):
    else:raise AssertionError((slug,effort))
 assert core.manual_prompt(core.payload("generate",None,{}))
 print("GPT-6.3 Astra Light automatic selection and mini fallback passed")
+
+# A blank line must survive JSON, preview data and HTML export on one TSV row.
+paragraphs = ["The filename locates the file.", "The descriptor keeps it open.",
+              "Check open files with lsof +L1."]
+worked = dict(r, walkthrough="\n\n".join(paragraphs))
+parsed = core.parse_paste(json.dumps({"cards": [worked]}))
+rows = core.validate("generate", parsed, 1)
+assert rows[0]["walkthrough"] == worked["walkthrough"]
+exported = core.export(rows)
+assert "<br><br>".join(paragraphs) in exported
+assert len([line for line in exported.splitlines() if not line.startswith("#")]) == 1
+raw = "<b>Keep</b>Selected<i>Also keep</i>"
+assert core.patch(raw, raw.index("Selected"), raw.index("<i>"), worked["walkthrough"]) == (
+    "<b>Keep</b>" + "<br><br>".join(paragraphs) + "<i>Also keep</i>")
+print("Walkthrough paragraph breaks passed")
