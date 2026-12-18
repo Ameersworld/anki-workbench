@@ -78,6 +78,18 @@ Your salary has increased by 5% in monetary terms, but your purchasing power has
 | 7 · Spanish | All revisions improved. No single winner | Connect ser and estar to es and está before interpreting the adjective. |
 | 8 · Braking distance | Revised B | Explain the midpoint speed under constant deceleration. Compare speed and time side by side. |
 
+## Three editorial comparisons · completed
+
+These six walkthroughs were written in conversation. The reviewer saw A and B without approach labels. They were not independent Workbench runs. The extra emphasis on explaining a missing relationship was assigned to A, B and B respectively.
+
+| Pair | Preference | Comparison |
+|---|---|---|
+| Git tracking | Slight A, both good | A explains the index and its role in the next commit. B describes the staged removal directly. |
+| Combined pass rates | A | A counts passes across the two classes. B splits the larger class into equal groups. No reason for the preference was recorded. |
+| Literary interpretation | Slight A | A made the repetition implied by “another” clearer. B contrasted “marked” with “swallowed”. |
+
+The extra explanation won one pair. Keep the current guidance unchanged. Test whether a targeted clarification helps more than adding another demonstration. Reserve fresh prompts for the live pilot.
+
 ## Proposed pilot · not run
 
 Start with **three blind pairs** across unrelated subjects. That means six drafts and at most three human choices, with ties and rejection of both allowed. The larger 60-generation design is deferred. Do not send requests as part of installation, offline testing or normal study.
