@@ -4,17 +4,45 @@
   <strong>0.4.1 preview</strong> &nbsp; · &nbsp; Anki Desktop (Qt6) &nbsp; · &nbsp; <a href="LICENSE">AGPL-3.0</a>
 </p>
 <p align="center">
+  <a href="#edit-a-passage">Edit a passage</a> &nbsp; / &nbsp;
   <a href="#try-a-card">Try a card</a> &nbsp; / &nbsp;
   <a href="#install">Install</a> &nbsp; / &nbsp;
   <a href="#guides">Guides</a> &nbsp; / &nbsp;
   <a href="#privacy">Privacy</a>
 </p>
 
-The first time you study a card, you might need someone to walk you through the whole answer. By the fourth review, **you might only need six words of it.**
+Sometimes you know exactly where a card loses you. The answer makes sense until you reach one sentence, and every time the card comes up you have to work out what the author meant.
 
-Workbench helps you turn your notes into practice questions with a short answer and a worked explanation you can open whenever you need it.
+With Anki Workbench, you can **highlight that sentence, explain what’s missing and compare rewrites** while you review. You can also draft new cards with a short answer and a worked explanation that folds away.
+
+## Edit a passage
+
+Suppose you’re studying the line *“The clock on the wall swallowed another minute of his life.”* Your card explains *swallowed* beautifully, then ends with *“The word ‘another’ adds emphasis.”* Emphasis on what?
+
+1. Reveal the answer and open **Tools → Workbench • Revise current note**.
+2. Choose the text block containing the sentence. Highlight the final sentence.
+3. In **What should change?**, write *“Explain what ‘another’ tells us about how often this happens.”*
+4. Preview the request, send it and compare the suggestions. Here’s one possible edit.
+
+```diff
+- The word ‘another’ adds emphasis.
++ ‘Another’ suggests the clock has swallowed minutes before and will keep doing so.
+```
+
+**Only the selected words can change.** Approve the replacement you like or cancel. The explanation of *swallowed* stays exactly as you wrote it.
+
+<details>
+<summary><strong>What can I annotate? What stays locked?</strong></summary>
+
+You can target a question, a short answer or part of a walkthrough. Select a unique phrase within one text block, or leave the selection empty to revise that whole block. Your annotation guides this edit. It isn’t stored as a permanent comment.
+
+The lock limits what Workbench can **change**. Balanced and Maximum quality can still send other fields as context. See [Privacy](#privacy). Changes to a shared note field appear on every card that uses it.
+
+</details>
 
 ## Try a card
+
+The first time you study a card, you might need someone to walk you through the whole answer. By the fourth review, **you might only need six words of it.**
 
 Your notes say *“Successive percentage changes are multiplicative.”* What would that mean at the checkout?
 
@@ -45,19 +73,6 @@ To return to 100, the town needs 20 more residents. We measure that increase aga
 The same 20 people represent 20% of the original population and 25% of the smaller one.
 
 </details>
-
-
-### Fix the step that trips you up
-
-Imagine your card already gives the right answer, but you still have to look up where the 25% came from. Highlight the vague bit during review and ask Workbench to *“show me the calculation in people.”*
-
-```diff
-  25% growth
-- because the base has changed.
-+ because the town needs 20 people back, and 20 is a quarter of the 80 who remain.
-```
-
-Compare the suggestions and approve one. Everything outside your selection stays put.
 
 ## Install
 
