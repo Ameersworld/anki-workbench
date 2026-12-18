@@ -7,29 +7,6 @@
   <a href="#privacy">Privacy</a>
 </p>
 
-## Edit a passage
-
-Highlight the part of a card that keeps tripping you up. Tell Workbench what’s missing.
-
-| Editing a walkthrough | Why does a £100 item end up £4 cheaper? |
-|:--|:--|
-| **Selected text** | “The base changed.” |
-| **Your annotation** | “Show me where the extra £4 came from.” |
-| **Suggested edit** | “A 20% rise adds £20. Taking 20% off £120 removes £24, leaving the price £4 lower.” |
-
-**You choose the replacement.** Everything outside your selection stays locked.
-
-<details>
-<summary>How to annotate a passage during review</summary>
-
-1. Reveal the answer and open **Tools → Workbench • Revise current note**.
-2. Select a text block and highlight a unique phrase. Leave it unselected to edit the entire block.
-3. Describe the change, preview the request and compare the suggestions. Approve one or cancel.
-
-Your instruction applies to this edit only. A shared field changes on every card that uses it. Locked text can still be sent as context. See [Privacy](#privacy).
-
-</details>
-
 ## Try a card
 
 The first time you study a card, you might need someone to walk you through the whole answer. By the fourth review, **you might only need six words of it.**
@@ -59,6 +36,29 @@ Suppose the town has 100 residents. A 20% decrease brings the population down to
 To return to 100, the town needs 20 more residents. We measure that increase against the current population of 80, so the required growth is **20 ÷ 80 = 25%**.
 
 The same 20 people represent 20% of the original population and 25% of the smaller one.
+
+</details>
+
+## Edit a passage
+
+Highlight the part of a card that keeps tripping you up. Tell Workbench what’s missing.
+
+| Editing a walkthrough | Why does a £100 item end up £4 cheaper? |
+|:--|:--|
+| **Selected text** | “The base changed.” |
+| **Your annotation** | “Show me where the extra £4 came from.” |
+| **Suggested edit** | “A 20% rise adds £20. Taking 20% off £120 removes £24, leaving the price £4 lower.” |
+
+**You choose the replacement.** Everything outside your selection stays locked.
+
+<details>
+<summary>How to annotate a passage during review</summary>
+
+1. Reveal the answer and open **Tools → Workbench • Revise current note**.
+2. Select a text block and highlight a unique phrase. Leave it unselected to edit the entire block.
+3. Describe the change, preview the request and compare the suggestions. Approve one or cancel.
+
+Your instruction applies to this edit only. A shared field changes on every card that uses it. Locked text can still be sent as context. See [Privacy](#privacy).
 
 </details>
 
