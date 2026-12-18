@@ -85,8 +85,16 @@ These six walkthroughs were written in conversation. The reviewer saw A and B wi
 | Pair | Preference | Comparison |
 |---|---|---|
 | Git tracking | Slight A, both good | A explains the index and its role in the next commit. B describes the staged removal directly. |
-| Combined pass rates | A | A counts passes across the two classes. B splits the larger class into equal groups. No reason for the preference was recorded. |
+| Combined pass rates | A | Counting passes is easy to reproduce. The grouping shortcut needs a cue for when to use it and a brief explanation of how to repeat it. |
 | Literary interpretation | Slight A | A made the repetition implied by “another” clearer. B contrasted “marked” with “swallowed”. |
+
+### Case 2 · A method the learner can reuse
+
+**Main method** · Recover the counts. Nine of ten and fifteen of thirty passed, so 24 of 40 passed (60%). This works for unequal groups even when their sizes have no simple ratio, provided the rates are exact.
+
+**Optional shortcut** · When one class has exactly three times as many students, its rate carries three times the weight. Count 90% once and 50% three times. Their average is 60%. No need to assume the larger class actually splits into three groups with identical pass rates.
+
+**Check** · Could the learner recognise when to use the shortcut and repeat it with different numbers? If a second method helps, give the cue briefly after the general method.
 
 The extra explanation won one pair. Keep the current guidance unchanged. Test whether a targeted clarification helps more than adding another demonstration. Reserve fresh prompts for the live pilot.
 
