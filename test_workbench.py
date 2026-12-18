@@ -192,3 +192,59 @@ raw = "<b>Keep</b>Selected<i>Also keep</i>"
 assert core.patch(raw, raw.index("Selected"), raw.index("<i>"), worked["walkthrough"]) == (
     "<b>Keep</b>" + "<br><br>".join(paragraphs) + "<i>Also keep</i>")
 print("Walkthrough paragraph breaks passed")
+
+# Qt counts UTF-16 units. The second copy must be the only changed range.
+snapshot = {"Front":"<b>🔎 same &amp; same</b><br>Next", "Back":"<p>Keep me</p>"}
+doc, spans = core.passage_view(snapshot)
+start = core.qt_length(doc[:doc.rindex("same")])
+name, _, i, j = core.passage_selection(snapshot, spans, start, start+4, "same")
+assert core.patch(snapshot[name],i,j,"updated")=="<b>🔎 same &amp; updated</b><br>Next"
+for x,y in ((start,start),(start,start+12),(0,5)):
+ try:core.passage_selection(snapshot,spans,x,y,"same")
+ except ValueError:pass
+ else:raise AssertionError("Invalid target accepted")
+
+from types import SimpleNamespace as NS
+from unittest.mock import Mock
+class BasicNote(dict):
+ def fields_check(self):
+  return int("Duplicate" in self["Front"])
+collection=Mock()
+collection.decks.all_names_and_ids.return_value=[NS(id=42)]
+collection.models.by_name.return_value={"flds":[{"name":"Front"},{"name":"Back"}],"tmpls":[{}]}
+collection.new_note.side_effect=lambda model:BasicNote()
+for did,items in [(43,[worked]),(42,[worked,dict(worked,front="Duplicate")])]:
+ try:core.add_batch(collection,did,items,NS)
+ except ValueError:pass
+ else:raise AssertionError("Invalid batch accepted")
+collection.add_notes.assert_not_called()
+assert core.add_batch(collection,42,[worked],NS)==1
+request=collection.add_notes.call_args.args[0][0]
+assert request.deck_id==42 and request.note.tags==["pattern::"+worked["pattern"]]
+assert request.note["Back"]==exported.splitlines()[-1].split("\t")[1]
+print("Deck insertion, duplicate guard, HTML fidelity and exact highlighted ranges passed")
+
+from contextlib import nullcontext
+import vault
+class FakeStore:
+ value=None
+ def locked(self):return nullcontext(self)
+ def read(self):return self.value
+ def write(self,value):self.value=value
+ def clear(self):self.value=None
+store=FakeStore()
+assert sess.remember(store) and store.value=="refresh"
+account=sess.account
+assert vault.Keychain("profile1",account).key!=vault.Keychain("profile2",account).key
+with patch.object(plan,"read",fake),patch.object(plan,"renew",return_value=dict(access_token="abc",refresh_token="next")):
+ restored=plan.resume(account,store)
+ assert store.value==restored.refresh=="next"
+ with patch.object(plan,"fetch",return_value=nullcontext(NS(status=200))):
+  assert restored.end() and not store.value
+store.value="old"
+with patch.object(plan,"read",fake),patch.object(plan,"renew",side_effect=plan.Problem("offline")):
+ fail(lambda:plan.resume(account,store))
+ assert store.value=="old"
+with patch.object(plan,"read",fake),patch.object(plan,"renew",side_effect=plan.Reconnect("expired")):
+ assert plan.resume(account,store) is None and store.value is None
+print("Simulated profile isolation, renewal, rotation, offline retry and logout passed")

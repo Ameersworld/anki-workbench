@@ -1,4 +1,4 @@
-"""Local ChatGPT plan connection. No API key or persistent bearer tokens."""
+"""Local ChatGPT plan connection. Access tokens stay in memory. Optional refresh storage uses Keychain."""
 import base64, hashlib, hmac, http.server, json, math, secrets, time, threading
 import urllib.parse as url, urllib.request as net, urllib.error as errors
 import webbrowser
@@ -9,6 +9,7 @@ TOKEN=AUTH+'/api/accounts/oauth/token'
 GRANT='chatgpt.tokens.use.direct'
 NEW='dynamic_agent_client'
 class Problem(Exception): pass
+class Reconnect(Problem): pass
 def require(ok,msg='Unable to verify sign-in. Please reconnect.'):
     if not ok: raise Problem(msg)
 
@@ -24,7 +25,17 @@ def fetch(endpoint,form=None,token=None,body=None):
     req=net.Request(endpoint,body.encode() if body else None,headers)
     try:return net.build_opener(NoRedirect).open(req,timeout=120 if token else 18)
     except errors.HTTPError as e:
+        if endpoint == TOKEN and form and form.get("grant_type") == "refresh_token" and e.code in (400,401):
+            try:
+                invalid = json.loads(e.read(8192)).get("error") == "invalid_grant"
+            except Exception:
+                invalid = False
+            e.close()
+            if invalid:
+                raise Reconnect("Saved session expired. Reconnect your ChatGPT account.") from None
         e.close()
+        if e.code==401 and token:
+            raise Reconnect("Access expired. Reopen Workbench to renew your session.") from None
         raise Problem({401:'Session expired. Sign in again.',403:'Check eligibility and ChatGPT plan permissions.',429:'Usage or rate limit reached. Check Manage usage and try later.'}.get(e.code,'OpenAI returned HTTP %d. Check sign-in and model availability.'%e.code)) from None
     except OSError:raise Problem('OpenAI connection failed. Check your network.') from None
 
@@ -124,9 +135,35 @@ def stream(lines):
             raise Problem('Response failed or incomplete. Nothing changed.')
     raise Problem('Stream interrupted. No partial result was used.')
 
+def renew(client, token):
+    return read(TOKEN,form=dict(grant_type="refresh_token",client_id=client,
+                refresh_token=token,resource=API))
+
+
+def resume(account, store):
+    with store.locked():
+        token = store.read()
+        if not token:
+            return None
+        disc = read(AUTH+'/.well-known/openid-configuration')
+        require(disc["issuer"] == AUTH)
+        try:
+            data = renew(account["client"], token)
+        except Reconnect:
+            store.clear()
+            return None
+        data.setdefault("refresh_token", token)
+        require(GRANT in data.get("scope",GRANT).split())
+        store.write(data["refresh_token"])
+    # Persist rotation before model discovery, which may fail independently.
+    session = Session(account, data, disc)
+    session.store = store
+    return session
+
+
 class Session:
     def __init__(self,account,data,disc):
-        self.account=account;self.disc=disc;self.lock=threading.Lock()
+        self.account=account;self.disc=disc;self.store=None;self.lock=threading.Lock()
         self.models=[];self.refresh=None;self.update(data)
         self.models=[(m['display_name'],m['slug']) for m in read(API+'/models',token=self.access)['models'] if m.get('visibility')=='list']
         require(self.models,'No eligible models returned for this account.')
@@ -139,10 +176,32 @@ class Session:
             require(self.access,'Sign in again.')
             if time.monotonic()+90>=self.expires:
                 require(self.refresh,'Sign in again.')
-                self.update(read(TOKEN,form=dict(grant_type='refresh_token',client_id=self.account['client'],
-                    refresh_token=self.refresh,resource=API)))
+                if self.store:
+                    with self.store.locked():
+                        if self.store.read() != self.refresh:
+                            raise Reconnect("Saved session changed. Reopen Workbench.")
+                        self.update(renew(self.account["client"], self.refresh))
+                        self.store.write(self.refresh)
+                else:
+                    self.update(renew(self.account["client"], self.refresh))
             with fetch(API+'/responses',token=self.access,body=body) as r:return stream(r)
+    def remember(self, store):
+        if not self.refresh:
+            return False
+        with store.locked():
+            store.write(self.refresh)
+        self.store = store
+        return True
+
     def end(self):
+        try:
+            return self._revoke()
+        finally:
+            if self.store:
+                with self.store.locked():
+                    self.store.clear()
+
+    def _revoke(self):
         with self.lock:
             token=self.refresh;self.refresh=self.access=None
             if not token:return True

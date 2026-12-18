@@ -133,3 +133,72 @@ def revision_context(request, field, selected, block, snapshot, profile):
             for name, raw in snapshot.items()
         }
     return context
+
+
+def passage_view(snapshot):
+    """Build a plain-text view and map Qt UTF-16 offsets to original HTML runs."""
+    parts, spans, pos = [], [], 0
+    for field, raw in snapshot.items():
+        title = ("\n\n" if parts else "") + "── " + field + " ──\n"
+        parts.append(title)
+        pos += qt_length(title)
+        for block in blocks(raw):
+            value = block[2].replace("\r\n", "\n").replace("\r", "\n")
+            parts.append(value + "\n\n")
+            end = pos + qt_length(value)
+            spans.append((pos, end, field, block))
+            pos = end + 2
+    return "".join(parts), spans
+
+
+def qt_length(value):
+    return len(value.encode("utf-16-le")) // 2
+
+
+def passage_selection(snapshot, spans, start, end, selected):
+    if start == end:
+        raise ValueError("Highlight the words you want to revise first.")
+    for lo, hi, field, block in spans:
+        if lo <= start < end <= hi:
+            text = block[2]
+            if qt_length(text) != hi - lo:
+                raise ValueError("Choose a passage without mixed line endings.")
+            prefix = text.encode("utf-16-le")[:2*(start-lo)].decode("utf-16-le")
+            if (not selected.strip() or qt_length(selected) != end-start
+                    or not text.startswith(prefix+selected)):
+                raise ValueError("Selection changed. Highlight the passage again.")
+            raw = snapshot[field]
+            # Map exact positions, including repeated phrases and HTML entities.
+            a,b,_ = block
+            offsets = {0:a}
+            length = 0
+            for match in re.finditer(r'&(?:#\d+|#x[\da-fA-F]+|\w+);|[\s\S]',raw[a:b]):
+                length += len(html.unescape(match.group()))
+                offsets[length] = a + match.end()
+            i,j = offsets.get(len(prefix)),offsets.get(len(prefix)+len(selected))
+            if i is None or j is None or html.unescape(raw[i:j]) != selected:
+                raise ValueError("Highlight a complete text passage.")
+            return field, block, i, j
+    raise ValueError("Select within one text block. Leave headings and adjacent paragraphs out.")
+
+
+def add_batch(col, deck_id, rows, request_type):
+    """Validate the entire batch before a single Anki collection operation."""
+    if not any(d.id == deck_id for d in col.decks.all_names_and_ids(include_filtered=False)):
+        raise ValueError("Choose an existing regular deck.")
+    model = col.models.by_name("Basic")
+    if (not model or [f["name"] for f in model["flds"]] != ["Front", "Back"]
+            or len(model["tmpls"]) != 1 or model["tmpls"][0].get("did")):
+        raise ValueError("Use the standard Basic note type or export TXT.")
+    batch = []
+    for line in export(rows).split("\n")[5:-1]:
+        front, back, tag = line.split("\t")
+        note = col.new_note(model)
+        note["Front"],note["Back"],note.tags = front,back,[tag]
+        if note.fields_check() != 0:
+            raise ValueError("Existing or invalid front. Nothing added. Check your deck or export TXT.")
+        batch.append(request_type(note=note, deck_id=deck_id))
+    if not batch or len(batch) != len(rows):
+        raise ValueError("Unexpected batch size. Nothing added.")
+    col.add_notes(batch)
+    return len(batch)

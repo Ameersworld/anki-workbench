@@ -1,7 +1,7 @@
 <h1 align="center"><img src="docs/workbench.svg" width="100%" alt="Anki Workbench · Anki Desktop add-on"></h1>
 
 <p align="center">
-  <strong>v0.4.1 preview</strong> &nbsp; · &nbsp;
+  <strong>v0.5.0 preview</strong> &nbsp; · &nbsp;
   <a href="#install">Install</a> &nbsp; · &nbsp;
   <a href="#guides">Guides</a> &nbsp; · &nbsp;
   <a href="#privacy">Privacy</a>
@@ -55,7 +55,7 @@ Highlight the part of a card that keeps tripping you up. Tell Workbench what’s
 <summary>How to annotate a passage during review</summary>
 
 1. Reveal the answer and open **Tools → Workbench • Revise current note**.
-2. Select a text block and highlight a unique phrase. Leave it unselected to edit the entire block.
+2. Highlight words directly in the scrolling note. Stay within a single text block. Repeated phrases are supported.
 3. Describe the change, preview the request and compare the suggestions. Approve one or cancel.
 
 Your instruction applies to this edit only. A shared field changes on every card that uses it. Locked text can still be sent as context. See [Privacy](#privacy).
@@ -68,12 +68,12 @@ Your instruction applies to this edit only. A shared field changes on every card
 <summary><strong>Set up Anki Desktop and connect ChatGPT</strong></summary>
 
 > [!IMPORTANT]
-> This preview still needs live Anki and ChatGPT Go testing. Back up your collection and try it in a disposable profile with a Basic note.
+> The previous build passed a user test on Anki Desktop 26.11 for macOS. The new features and direct Go access still need live verification. Back up your collection and try it in a disposable profile with a Basic note.
 
 1. **Build** · From the project root, run `python build.py` with Python 3.10 or later.
-2. **Install** · In Anki Desktop, open **Tools → Add-ons → Install from file**, select `Anki-Workbench-0.4.1.ankiaddon` and restart.
-3. **Connect ChatGPT** · Open **Tools → Workbench • ChatGPT account → Continue with ChatGPT**. Approve plan access in your browser and return to Anki within three minutes.
-4. **Draft your first card** · Open **Tools → Workbench • Draft cards**. Enter a topic, choose **Preview exact request**, then **Send once using ChatGPT plan**. Review the draft right in Anki.
+2. **Install** · In Anki Desktop, open **Tools → Add-ons → Install from file**, select `Anki-Workbench-0.5.0.ankiaddon` and restart.
+3. **Connect ChatGPT** · Open **Tools → Workbench • ChatGPT account → Continue with ChatGPT**. On macOS, tick **Stay signed in** to use Keychain. Approve access in the browser and return within three minutes.
+4. **Draft your first card** · Open **Tools → Workbench • Draft cards**. Enter a topic, choose **Preview exact request**, then **Send once using ChatGPT plan**. Watch the progress indicator while waiting. Preview your cards, choose a destination and click **Add previewed cards to deck**.
 
 </details>
 
@@ -88,11 +88,11 @@ In Tools → Workbench • Draft cards check that the model list appears. Choose
 
 **Importing drafts**
 
-Saving exports all drafts. Import the TXT file as Basic with HTML, tab separator, Front / Back / Tags, choosing the deck and reviewing duplicate options.
+Choose an existing regular deck and click **Add previewed cards to deck**. All drafts are added together as standard Basic notes. An invalid or duplicate front stops the batch before insertion. If your note type is renamed or customised, use **Export TXT instead** and import with HTML enabled, tab separator and Front / Back / Tags.
 
 **Editing a note**
 
-During review reveal the answer. Tools → Workbench • Revise current note. Select a text block. Highlight a unique phrase within it or leave unselected for the whole displayed block. Try “Explain this phrase in simpler words without changing its meaning.” Review the outgoing content and compare the choices. Cancel to discard or confirm a replacement. Inspect the note afterwards. Only the selected range should change. A shared field affects all sibling cards.
+During review reveal the answer. Tools → Workbench • Revise current note. Highlight the exact phrase in the note. Select one paragraph or code line at a time. Try “Explain this phrase in simpler words without changing its meaning.” Review the outgoing content and compare the choices. Cancel to discard or confirm a replacement. Inspect the note afterwards. Only the selected range should change. A shared field affects all sibling cards.
 
 </details>
 
@@ -172,7 +172,11 @@ The internal package ID is retained so earlier installations update in place. Pe
 
 Eligible requests consume ChatGPT plan allowance or credits. There is no separate paid API fallback. Sign-in and model lookup do not send notes. Generation includes instructions, your brief and any supplied source and style example. Economy revisions include the field name, selected passage, containing text block and instructions. Other profiles also include text from ALL fields of the note. Manual mode copies the same material to your system clipboard on request. Clipboard history may retain it. Inspect the preview before sending. Never send secrets. Direct requests use store=false, which does not guarantee zero provider retention. Closing a dialog does not cancel an already submitted request.
 
-The add-on keeps profile and model choices, a host ID, account labels, subject and issued client IDs in local add-on configuration shared across profiles. Access and refresh tokens are in process memory only. Sign in again after restarting or closing a profile. Explicit sign-out attempts remote revocation. Closing Anki only drops local session access. Manage or disconnect the integration in ChatGPT settings. Other installed add-ons share Anki's process, so use trusted add-ons only.
+The add-on keeps profile and model choices, a host ID, account labels, subject and issued client IDs in local add-on configuration shared across profiles. Access tokens stay in memory.
+
+On macOS, enable **Stay signed in** at login to store the renewable credential in Keychain for this Anki profile and account. Workbench attempts renewal on first use after a restart. macOS may ask for Keychain access. If the network is unavailable, close and retry later. Expired or revoked sessions require sign-in. Other platforms and unchecked sessions use memory only.
+
+Sign out via **Workbench • ChatGPT account** to clear the saved credential and attempt remote revocation. Closing Anki alone leaves an opted-in Keychain entry intact. Manage or disconnect the integration in ChatGPT settings. Other installed add-ons share Anki's process, so use trusted add-ons only.
 
 </details>
 
