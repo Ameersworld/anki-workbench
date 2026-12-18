@@ -1,3 +1,7 @@
-Example of deriving a fix
+Example of scaling a recipe
 
-A recipe serves four and uses 300 g of flour. You need six portions. Dividing 300 by four gives 75 g per person, so six people need 450 g. You can reach the same result by multiplying every ingredient by 6/4. That keeps the proportions intact even when you scale the whole recipe at once.
+Front — A recipe uses 300 g of flour for four portions. How much flour do you need for six portions of the same size?
+Essence — 450 g. Six portions are one and a half batches.
+Walkthrough — You already know how to make four portions. For six, you need two more. Those two portions are half the original batch, so they need half of 300 g, or 150 g. Add that to the original 300 g and you get 450 g.
+
+You can use the same reasoning for every ingredient. The new recipe makes 6 ÷ 4 = 1.5 times as many portions, so multiplying each quantity by 1.5 keeps the proportions the same.
