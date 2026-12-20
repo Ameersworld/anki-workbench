@@ -19,6 +19,36 @@ Reject material errors, invented evidence, leaked answers, contradictions with t
 
 Use these questions to compare outputs. They are not required sections of a card. An assessment of likely learning is a prediction until tested with learners.
 
+## Question design
+
+Evaluate the front before revealing the answer. These are editorial checks, separate from the generation prompt.
+
+| Check | What to look for |
+|---|---|
+| Purpose | Can the learner tell what skill or idea they are practising? |
+| Directness | Would removing a character or backstory make the same task clearer? |
+| Retrieval target | Can two reviewers agree on what counts as a correct response? |
+| Relevance | Will this judgement, fact or action repay repeated review? |
+| Prerequisites | Can this learner interpret the question without learning a second subject? |
+| Scenario necessity | Which observation changes the decision? Remove details that do no work. |
+| Proportionality | Does the explanation stop once the learner can reconstruct the answer? |
+| Generalisation | Could the learner apply the same reasoning when one detail changes? |
+
+### Networking v2 and v3 · reference comparison
+
+**Foundation** · The learner knows that an IP identifies a host and wants to understand the purpose of ports.
+
+- V2 asked “A web app and a database run on the same server, 10.0.1.20. How can a client choose which one to contact?” Its walkthrough continued into protocol mismatches after the example had answered the question.
+- V3 asks “If the IP address already identifies the server, why do we need a port number?”
+- **Essence** · The port tells the server which service the connection is for.
+- **Walkthrough** · Suppose a web app and a database share the IP address 10.0.1.20. Connect to port 8080 and you reach the web app. Connect to port 5432 on that same machine and you reach the database.
+
+**Application** · “Docker publishes a container with `-p 8080:3000`. Which port should a client on the host use, and which must the app listen on?” Here the mapping is the evidence. Removing it removes the decision. The client uses 8080 and Docker forwards to 3000 in the container.
+
+**Diagnosis** · “A proxy returns 502. It logs a refusal on port 3000, but the app listens on 8080. What would you verify before changing the configuration?” Compare the intended port with the actual listener and upstream destination. A 502 alone cannot identify the mismatch.
+
+These examples illustrate alternative targets. Do not require three cards per concept. For an unseen comparison, use another subject and hide the prompt version. Compare clarity and independent application before comparing length. No quality improvement has been measured yet.
+
 ## Reference walkthroughs
 
 ### 2 · A deleted log still occupies space

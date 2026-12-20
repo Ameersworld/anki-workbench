@@ -1,7 +1,7 @@
 <h1 align="center"><img src="docs/workbench.svg" width="100%" alt="Anki Workbench · Anki Desktop add-on"></h1>
 
 <p align="center">
-  <strong>v0.5.0 preview</strong> &nbsp; · &nbsp;
+  <strong>v0.5.1 preview</strong> &nbsp; · &nbsp;
   <a href="#install">Install</a> &nbsp; · &nbsp;
   <a href="#guides">Guides</a> &nbsp; · &nbsp;
   <a href="#privacy">Privacy</a>
@@ -71,7 +71,7 @@ Your instruction applies to this edit only. A shared field changes on every card
 > The previous build passed a user test on Anki Desktop 26.11 for macOS. The new features and direct Go access still need live verification. Back up your collection and try it in a disposable profile with a Basic note.
 
 1. **Build** · From the project root, run `python build.py` with Python 3.10 or later.
-2. **Install** · In Anki Desktop, open **Tools → Add-ons → Install from file**, select `Anki-Workbench-0.5.0.ankiaddon` and restart.
+2. **Install** · In Anki Desktop, open **Tools → Add-ons → Install from file**, select `Anki-Workbench-0.5.1.ankiaddon` and restart.
 3. **Connect ChatGPT** · Open **Tools → Workbench • ChatGPT account → Continue with ChatGPT**. On macOS, tick **Stay signed in** to use Keychain. Approve access in the browser and return within three minutes.
 4. **Draft your first card** · Open **Tools → Workbench • Draft cards**. Enter a topic, choose **Preview exact request**, then **Send once using ChatGPT plan**. Watch the progress indicator while waiting. Preview your cards, choose a destination and click **Add previewed cards to deck**.
 
@@ -157,7 +157,7 @@ Suppose you’re studying **averages**. Which goal you choose depends on what yo
 | Solve, build or perform | Work through a calculation | “Five homes sold for £180k, £210k, £200k, £190k and £720k. Show me how to calculate the mean and median.” |
 | Interpret or evaluate | Judge whether a claim is fair | “An estate agent says a typical home here costs £300k. The mean is £300k, but four of the five homes sold for £210k or less. Is that a fair description? Why?” |
 
-The add-on loads its own Markdown skills. In Balanced and Maximum quality, Automatic includes the four short guides so the model can select an approach. A selected goal loads just its own guide alongside the authoring workflow. Revising a passage loads only the revision skill. Each direct action uses a single inference request. There is no additional planning or grading call. The model can flag missing source material. A local check rejects an exact repeat of the essence as a walkthrough. Neither mechanism guarantees accuracy.
+Every drafting profile includes a short example of when to ask directly and when to give a case. See the [question design comparisons](EVALUATION.md#question-design). In Balanced and Maximum quality, Automatic includes the four short guides so the model can select an approach. A selected goal loads just its own guide alongside the authoring workflow. Revising a passage loads only the revision skill. Each direct action uses a single inference request. There is no additional planning or grading call. The model can flag missing source material. A local check rejects an exact repeat of the essence as a walkthrough. Neither mechanism guarantees accuracy.
 
 The internal package ID is retained so earlier installations update in place. Personal preferences in other chats are never assumed.
 

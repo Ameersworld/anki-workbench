@@ -248,3 +248,13 @@ with patch.object(plan,"read",fake),patch.object(plan,"renew",side_effect=plan.P
 with patch.object(plan,"read",fake),patch.object(plan,"renew",side_effect=plan.Reconnect("expired")):
  assert plan.resume(account,store) is None and store.value is None
 print("Simulated profile isolation, renewal, rotation, offline retry and logout passed")
+
+# The core comparison travels with every draft, including Economy on Automatic.
+for profile in teaching.PROFILES:
+    for goal in teaching.GOALS:
+        instructions = json.loads(core.payload('generate', core.ASTRA, {'goal':goal}, profile=profile))['instructions']
+        assert instructions.count("How do you find the median?") == 1
+        assert "Four rents" in instructions and "Skip checks" in instructions
+        assert "Docker publishes" not in instructions
+    assert "Four rents" not in teaching.guidance("revise", "auto", profile)
+print("Question design examples verified across all profiles and goals")
