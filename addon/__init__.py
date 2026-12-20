@@ -1,7 +1,7 @@
 from aqt import mw, gui_hooks
 from aqt.qt import QProgressBar,QCheckBox,QHBoxLayout
 from anki.collection import AddNoteRequest
-from . import vault
+from . import vault, learner
 from aqt.qt import QApplication,QAction,QDialog,QVBoxLayout,QLabel,QPlainTextEdit,QPushButton,QComboBox,QFileDialog,QMessageBox
 from aqt.utils import showInfo
 from . import core,plan,teaching
@@ -157,6 +157,14 @@ def run(mode,manual=False):
   for hint in ['Optional source material to learn from', 'Optional example of a card you like']:
    boxfield=area('');boxfield.setPlaceholderText(hint);boxfield.setMaximumHeight(62);extras.append(boxfield)
   extras.append(goal)
+  learning={}
+  customise=add(QPushButton("Learning profile • optional"))
+  def configure():
+   learner.edit(d,mw,learning)
+   customise.setText("Learning profile • "+(" / ".join(learning.values())[:72] or "optional"))
+   invalidate()
+  customise.clicked.connect(configure)
+  extras.append(customise)
  if manual:
   label('Manual mode • Copy the prompt to ChatGPT and paste its JSON reply. No sign-in or network call by this tool.')
  else:
@@ -237,6 +245,7 @@ def run(mode,manual=False):
   else:
    amount=int(count.currentText())
    context.update(count=amount,goal=goal.currentData(),source=extras[0].toPlainText(),example=extras[1].toPlainText())
+   if learning:context["learner"]=dict(learning)
   model=modelbox.currentData()
   if not manual and not model:return showInfo('No preferred model available. Choose a model from your account before sending.')
   effort='low' if model==core.ASTRA else None

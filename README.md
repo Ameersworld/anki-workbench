@@ -1,7 +1,7 @@
 <h1 align="center"><img src="docs/workbench.svg" width="100%" alt="Anki Workbench · Anki Desktop add-on"></h1>
 
 <p align="center">
-  <strong>v0.5.1 preview</strong> &nbsp; · &nbsp;
+  <strong>v0.6.0 preview</strong> &nbsp; · &nbsp;
   <a href="#install">Install</a> &nbsp; · &nbsp;
   <a href="#guides">Guides</a> &nbsp; · &nbsp;
   <a href="#privacy">Privacy</a>
@@ -71,13 +71,26 @@ Your instruction applies to this edit only. A shared field changes on every card
 > The previous build passed a user test on Anki Desktop 26.11 for macOS. The new features and direct Go access still need live verification. Back up your collection and try it in a disposable profile with a Basic note.
 
 1. **Build** · From the project root, run `python build.py` with Python 3.10 or later.
-2. **Install** · In Anki Desktop, open **Tools → Add-ons → Install from file**, select `Anki-Workbench-0.5.1.ankiaddon` and restart.
+2. **Install** · In Anki Desktop, open **Tools → Add-ons → Install from file**, select `Anki-Workbench-0.6.0.ankiaddon` and restart.
 3. **Connect ChatGPT** · Open **Tools → Workbench • ChatGPT account → Continue with ChatGPT**. On macOS, tick **Stay signed in** to use Keychain. Approve access in the browser and return within three minutes.
 4. **Draft your first card** · Open **Tools → Workbench • Draft cards**. Enter a topic, choose **Preview exact request**, then **Send once using ChatGPT plan**. Watch the progress indicator while waiting. Preview your cards, choose a destination and click **Add previewed cards to deck**.
 
 </details>
 
 ## Guides
+
+<details>
+<summary><strong>Reuse your starting point and learning objective</strong></summary>
+
+In **Draft cards**, open **Learning profile**. Choose a subject, describe what you already know and pick or type an objective. For example, you might be comfortable with Linux but new to DNS and want to troubleshoot outages.
+
+- **Save and use** stores a preset under the subject name. Select it again in later sessions.
+- **Use for this draft** applies changes without updating the preset.
+- **Clear profile** removes learner details from this form. **Delete saved** removes the selected preset.
+
+Drafts start without a preset. The selected details appear in the request preview, including in manual mode. They stay separate from revisions. Presets are stored as plain text in local add-on settings, grouped by Anki profile folder. Avoid sensitive information. The usage profile controls how much work to request, independently of your learning profile.
+
+</details>
 
 <details>
 <summary><strong>Draft, import and revise cards</strong></summary>

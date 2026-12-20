@@ -19,6 +19,7 @@ cfg = {}
 mw.addonManager = NS(getConfig=lambda _:cfg,writeConfig=lambda name,data:cfg.update(data))
 mw.form = NS(menuTools=qt.QMenu(mw))
 mw.reset = Mock()
+mw.pm=NS(profileFolder=lambda:"/synthetic/first")
 class Note(dict):
     id,mid=1,2
     def fields_check(self): return 0
@@ -75,6 +76,9 @@ def drive(d):
         areas[0].setTextCursor(cursor)
         prompt.setPlainText("Name both services.")
     else:
+        if scenario=="generate":
+            click(d,"Learning profile")
+            click(d,"Learning profile")
         boxes[2].setCurrentIndex(0)
         prompt.setPlainText("Teach a beginner why ports exist.")
     apply=next(w for w in d.findChildren(qt.QPushButton) if w.text().startswith(("Add previewed","Confirm selected")))
@@ -99,10 +103,31 @@ def drive(d):
         assert ("note" in sent[-1])==(scenario!="economy")
         if scenario=="stale":note["Front"]="Concurrent change"
     else:
+        assert sent[-1]["learner"]==dict(subject="Networking",familiarity="New to DNS",objective="Diagnose and troubleshoot")
+        assert sent[-2].get("learner") is None
         assert sent[-1]["count"]==1 and sent[-1]["request"]==prompt.toPlainText()
     apply.click()
 
+actions=iter(["save","override","reuse","other","delete"])
 def dialog_exec(d):
+    if d.windowTitle()=="Learning profile":
+        step=next(actions)
+        saved,level,outcome=d.findChildren(qt.QComboBox)
+        if step=="save":
+            d.findChildren(qt.QLineEdit)[0].setText("Networking")
+            level.setCurrentIndex(3)
+            outcome.setCurrentIndex(5)
+            click(d,"Save and use")
+        elif step=="override":
+            level.setCurrentText("New to DNS")
+            click(d,"Use for this draft")
+        elif step=="other":
+            assert saved.count()==1
+        else:
+            saved.setCurrentIndex(1)
+            assert level.currentText()==addon.learner.LEVELS[3]
+            click(d,"Delete saved" if step=="delete" else "Use for this draft")
+        return 1
     d.show()
     app.processEvents()
     try:return drive(d)
@@ -135,5 +160,14 @@ with patch.object(plan.net,"build_opener",return_value=NS(open=transport)),patch
         else:
             col.add_notes.assert_not_called()
         print("PASS",scenario)
+    current={}
+    addon.learner.edit(mw,mw,current)
+    assert current["subject"]=="Networking"
+    mw.pm.profileFolder=lambda:"/synthetic/second"
+    addon.learner.edit(mw,mw,{})
+    mw.pm.profileFolder=lambda:"/synthetic/first"
+    addon.learner.edit(mw,mw,current)
+    assert not current and not any(cfg["learners"].values())
+    print("PASS profile persistence, override, isolation and deletion")
 assert len(sent)==5
 print("Qt",QT_VERSION_STR,"verified 5 synthetic requests and 1 cancelled preview")

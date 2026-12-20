@@ -132,7 +132,7 @@ The extra explanation won one pair. Keep the current guidance unchanged. Test wh
 
 Start with **three blind pairs** across unrelated subjects. That means six drafts and at most three human choices, with ties and rejection of both allowed. The larger 60-generation design is deferred. Do not send requests as part of installation, offline testing or normal study.
 
-1. Use three unseen problems. Specify the learner’s current capability and target in the request field. A saved subject profile is a design idea, not a dependency.
+1. Use three unseen problems. Specify the learner’s current capability and target in the request field. Keep optional learning profiles identical across the pair.
 2. Generate one card per request. Compare the current authoring instructions with the same instructions plus one sentence, “Identify where this learner would first have to guess and explain the missing relationship there.”
 3. Hold the model, effort, profile, examples, question and source constant within each pair. Randomise presentation order and hide labels. Check calculations and factual claims before asking for preferences.
 4. Record only the preferred answer, the first gap if any, and usage when reported. Keep test data synthetic. A reviewer may skip uncertain judgements.
