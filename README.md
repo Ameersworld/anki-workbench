@@ -194,11 +194,13 @@ This preview implements the public local app flow described at https://developer
 <details>
 <summary><strong>Run the tests and contribute</strong></summary>
 
-Run the standalone smoke tests in a virtual environment with the test-only dependency installed.
+Run the same offline checks as GitHub Actions in a virtual environment. The dialog tests use real Qt widgets with simulated Anki and ChatGPT responses. The package test checks the installable against the source files.
 
 ```sh
-python -m pip install cryptography
+python -m pip install cryptography PyQt6
 python test_workbench.py
+python test_dialogs.py
+python test_package.py
 ```
 
 These checks use synthetic notes, temporary signing keys, a loopback callback and simulated OpenAI responses. They require no real account or deck. Run with assertions enabled.
